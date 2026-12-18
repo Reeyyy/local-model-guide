@@ -2,7 +2,7 @@
 
 A single-file, two-page site about running language models locally.
 
-- **LocalLLaMA digest** (`#digest`): six months of r/LocalLLaMA (June-December 2026) distilled into picks by hardware and use case, practical tips, hype checks and release reception. Every claim carries an agreement level: Strong, Moderate, Single report or Vendor claim.
+- **Local LLM digest** (`#digest`): six months (June-December 2026) of local-model community findings, distilled into picks by hardware and use case, practical tips, hype checks and release reception. Claims are checked against non-Reddit sources (GitHub, Hugging Face, Hacker News, EQ-Bench, hands-on testers), and each carries a support level: Strong, Moderate, Single source or Vendor claim.
 - **Model rankings** (`#models`): premium, open-weight and local models scored only from independent evaluators. The page also compares local tokens per second against cloud APIs.
 
 ## Scores
