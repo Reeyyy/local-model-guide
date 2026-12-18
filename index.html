@@ -108,8 +108,11 @@ th:first-child,td:first-child{text-align:left;white-space:normal;min-width:11em}
 th{font-weight:600;font-size:14px;vertical-align:bottom;border-bottom:2px solid var(--ink)}
 th button{background:none;border:0;padding:6px 0;font-weight:600;min-height:44px;text-align:inherit}
 th button[data-dir]::after{content:attr(data-dir);margin-left:4px;color:var(--gi)}
-td.sc{position:relative;font-variant-numeric:tabular-nums;font-weight:600}
-td.sc::before{content:"";position:absolute;left:8px;bottom:5px;height:4px;width:calc((100% - 16px) * var(--w,0));background:var(--g);border-radius:2px;opacity:.7}
+td.sc{font-variant-numeric:tabular-nums;font-weight:600}
+td.sc span{display:inline-flex;align-items:center;gap:8px}
+td.sc em{font-style:normal;min-width:2ch;text-align:right}
+td.sc i{display:block;width:36px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+td.sc b{display:block;height:100%;background:var(--g)}
 td.na{color:var(--soft);font-weight:400}
 tr.m{cursor:pointer}
 tr.m:hover td{background:var(--mist)}
@@ -491,7 +494,7 @@ const f1=v=>v==null?'':(Math.round(v*10)/10).toString();
 function cell(k,m){
   const v=m[k];
   if(k==='n')return `<td><b>${m.n}</b><small>${m.mk} · ${m.d}</small></td>`;
-  if(['ov','co','kn','ag','ho','se'].includes(k))return v==null?'<td class="na">-</td>':`<td class="sc" style="--w:${v/100}">${Math.round(v)}</td>`;
+  if(['ov','co','kn','ag','ho','se'].includes(k))return v==null?'<td class="sc na"><span><em>-</em><i style="visibility:hidden"></i></span></td>':`<td class="sc"><span><em>${Math.round(v)}</em><i><b style="width:${Math.min(v,100)}%"></b></i></span></td>`;
   if(k==='pr')return v==null?'<td class="na">-</td>':`<td>$${v<1?v.toFixed(2):v}</td>`;
   if(k==='sp')return v==null?'<td class="na">-</td>':`<td>${v}</td>`;
   if(k==='lh')return v==null?'<td class="na">-</td>':`<td>${v}<br><small class="note">${m.lw}</small></td>`;
