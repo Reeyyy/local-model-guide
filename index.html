@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local model guide</title>
+<meta name="claude:search" content="A two-page guide to running AI language models locally. The first page distils six months of r/LocalLLaMA into best picks by hardware and use case, tips with community agreement levels, release reception and hype checks. The second ranks premium, open-weight and local models on independent benchmark scores for coding, knowledge, agentic work, honesty and security, and compares local tokens per second against cloud APIs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--soft:light-dark(#4a4f57,#a9bcb1);
+--mist:light-dark(#eafaf2,#0d2018);--line:light-dark(#d9e6df,#1f3a2c);--g:#00a862;--gi:light-dark(#007a47,#3ddc97);
+--band:light-dark(#00a862,#00804b);--bandink:#ffffff;--card:light-dark(#ffffff,#0b1a12);--warn:light-dark(#9a3412,#fdba74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);letter-spacing:-.02em}
+h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.01em;margin-bottom:10px}
+h3{font-size:19px;font-weight:500}
+p{margin:0 0 12px}
+a{color:var(--gi)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gi);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.alt{background:var(--mist)}
+.lede{color:var(--soft);max-width:68ch;font-size:17px}
+.scroll{overflow-x:auto}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px max(5vw,16px)}
+.brand{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:19px;margin-right:auto}
+.tabs{display:flex;gap:6px}
+.tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+
+/* hero */
+.hero{background:var(--band);color:var(--bandink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
+.hero .lede{color:#e8fff4}
+.hero h1{margin-bottom:16px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.facts b{display:block;font-family:"Space Grotesk",sans-serif;font-size:clamp(26px,3vw,36px);line-height:1}
+.facts span{font-size:14px;color:#e8fff4}
+.panel{background:var(--card);color:var(--ink);border-radius:14px;padding:clamp(16px,2.4vw,24px);box-shadow:0 18px 40px -20px rgba(0,40,20,.55)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+.pick{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.pick:first-of-type{border-top:0}
+.pick h3{font-size:18px}
+.pick .sp{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:20px;text-align:right;white-space:nowrap}
+.pick .sp small{display:block;font:400 13px Inter,sans-serif;color:var(--soft)}
+.pick p{grid-column:1/-1;margin:0;color:var(--soft);font-size:15px}
+.tipbox{margin-top:10px;font-size:15px;background:var(--mist);border-radius:10px;padding:10px 12px}
+
+/* badges */
+.b{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap;vertical-align:2px}
+.b.s{background:var(--g);color:#fff}.b.m{border:1.5px solid var(--gi);color:var(--gi)}
+.b.o{border:1.5px solid var(--soft);color:var(--soft)}.b.v{border:1.5px dashed var(--warn);color:var(--warn)}
+
+/* grids */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin-bottom:10px;font-size:21px;font-weight:700}
+.card ul{list-style:none;margin:0;padding:0}
+.card li{padding:8px 0;border-top:1px solid var(--line)}
+.card li:first-child{border-top:0;padding-top:0}
+.card li strong{display:block}
+.card li span{color:var(--soft);font-size:15px}
+
+/* rows */
+.rows{margin-top:16px;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:6px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row > :first-child{font-weight:600}
+.row p{margin:0}
+.row .meta{color:var(--soft);font-size:15px;margin-top:4px}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr)}}
+
+/* chart bars */
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:minmax(0,13.5em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar .tr{position:relative;height:24px}
+.bar .f{height:100%;border-radius:0 5px 5px 0;background:var(--soft)}
+.bar.lo .f{background:var(--g)}
+.bar.cl .f{background:var(--ink)}
+.bar .v{position:absolute;top:0;line-height:24px;padding-left:6px;font-weight:600;white-space:nowrap}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:0 0 12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr)}.bar .tr{height:20px}.bar .v{line-height:20px}}
+
+/* ranking table */
+.tiers{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.tiers button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:600}
+.tiers button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:11em}
+th{font-weight:600;font-size:14px;vertical-align:bottom;border-bottom:2px solid var(--ink)}
+th button{background:none;border:0;padding:6px 0;font-weight:600;min-height:44px;text-align:inherit}
+th button[data-dir]::after{content:attr(data-dir);margin-left:4px;color:var(--gi)}
+td.sc{position:relative;font-variant-numeric:tabular-nums;font-weight:600}
+td.sc::before{content:"";position:absolute;left:8px;bottom:5px;height:4px;width:calc((100% - 16px) * var(--w,0));background:var(--g);border-radius:2px;opacity:.7}
+td.na{color:var(--soft);font-weight:400}
+tr.m{cursor:pointer}
+tr.m:hover td{background:var(--mist)}
+tr.m td:first-child b{display:block}
+tr.m td:first-child small{color:var(--soft);font-size:13px}
+tr.dt td{white-space:normal;text-align:left;background:var(--mist);padding:14px 16px}
+.dg{position:sticky;left:0;width:min(1180px,calc(100vw - 2*max(5vw,16px) - 32px));display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 28px;font-size:14px}
+.dg h4{margin:0 0 4px;font-size:14px}
+.dg ul{margin:0;padding-left:18px}
+.note{font-size:14px;color:var(--soft)}
+.how{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:18px;font-size:14px}
+.how div{border-top:3px solid var(--g);padding-top:8px}
+.how b{display:block;font-size:15px}
+
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.bar .f{transition:width .4s}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">Local model guide</div>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#digest" id="t-digest">LocalLLaMA digest</a>
+    <a href="#models" id="t-models">Model rankings</a>
+  </nav>
+</div></header>
+
+<!-- ============ PAGE 1: DIGEST ============ -->
+<main id="digest">
+<section class="band hero"><div class="wrap">
+  <div>
+    <h1>Qwen3.8-27B is the local default, and speculative decoding is the big speed win</h1>
+    <p class="lede">What r/LocalLLaMA agreed on from June to December 2026, minus the noise. Every claim carries how many people backed it up.</p>
+    <div class="facts">
+      <div><b>24GB</b><span>Enough for the community's top coding pick at Q4</span></div>
+      <div><b>2-4x</b><span>Code speed-up from MTP / DFlash2 drafting</span></div>
+      <div><b>q8_0</b><span>Lowest KV cache setting to use for agents</span></div>
+    </div>
+  </div>
+  <div class="panel" aria-labelledby="hwq">
+    <h3 id="hwq" style="font-weight:700;margin-bottom:12px">What should I run on my machine?</h3>
+    <div class="chips" id="hw" role="group" aria-label="Your hardware"></div>
+    <div id="hwout"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Best picks by job</h2>
+  <p class="lede">Where the sub landed by mid-December. Creative writing has the weakest consensus. Agentic coding has the strongest.</p>
+  <div class="grid" id="uses"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Tips the community actually agrees on</h2>
+  <p class="lede">Practical findings, strongest agreement first. <span class="b s">Strong</span> many independent users, <span class="b m">Moderate</span> a few, <span class="b o">Single</span> one detailed report, <span class="b v">Vendor</span> the lab's own claim.</p>
+  <div class="rows" id="tips"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Hype check</h2>
+  <p class="lede">Claims that went around and what the sub concluded once people ran the models themselves.</p>
+  <div class="rows" id="hype"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Releases since June and how they landed</h2>
+  <div class="rows" id="rel"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Tools the sub keeps recommending</h2>
+  <div class="grid" id="tools"></div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>How this was gathered</h2>
+  <p class="lede">Reddit blocks automated reading, so the threads were read through post mirrors (prismix.dev), the daily r/LocalLLaMA digest LLM Daily, Hacker News threads on the same releases, and hands-on benchmark write-ups. A model or number appears only if at least one traceable source backs it, and the badge says how many did. Speeds are one person's result on one build unless marked otherwise, so read them as examples rather than lab measurements. Used-GPU prices rose sharply with the DRAM shortage. November eBay medians were about $1,650 for a 3090, $2,860 for a 4090 and $6,000 for a 5090 (InsiderLLM).</p>
+  <p class="note">Key sources: <a href="https://prismix.dev/news/f2f2b6598ef6">Qwen3.8-27B one-week verdict</a> · <a href="https://buttondown.com/agent-k/archive/llm-daily-december-18-2026/">LLM Daily</a> · <a href="https://akitaonrails.com/en/2026/12/04/llm-open-source-benchmark-qwen-4-35b-the-new-champion/">akitaonrails Qwen4 benchmark</a> · <a href="https://computingforgeeks.com/run-qwen3-8-27b-locally/">computingforgeeks Qwen3.8-27B</a> · <a href="https://insiderllm.com/guides/qwen-4-35b-a3b-rtx-3090-3060/">InsiderLLM Qwen4 on 3090/3060</a> · <a href="https://forum.level1techs.com/t/mac-studio-m5-ultra-512-gb-local-ai-benchmark-native-mtp-35-to-79-64k-caching-4-client-serving-powermetrics-telemetry/261515">Level1Techs M5 Ultra thread</a> · <a href="https://www.runaihome.com/blog/qwen38-flash-next-local-ai-hardware-guide-2026/">runaihome Flash-Next guide</a> · <a href="https://openclawdc.com/blog/open-weights-arent-local-anymore/">"Open weights aren't local anymore"</a> · <a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/benchmarking-qwen-3-8-27b-on-rtx-5090-and-beyond-vram-capacity-alone-cant-overcome-severe-software-and-inference-engine-bottlenecks">Tom's Hardware 5090 test</a></p>
+</div></section>
+</main>
+
+<!-- ============ PAGE 2: MODELS ============ -->
+<main id="models" hidden>
+<section class="band hero"><div class="wrap">
+  <div>
+    <h1>An RTX 5090 running Qwen4-35B outpaces most frontier APIs, at about 40% of the top model's score</h1>
+    <p class="lede">Local speed is real now, but intelligence still lives in the cloud. Scores below come only from evaluators who run the tests themselves, never from the labs' own charts.</p>
+    <div class="facts">
+      <div><b>62</b><span>Top overall: Claude Fable 5.2 (AA index, Max)</span></div>
+      <div><b>43</b><span>Best open weights: Kimi K3.1 Pro (2.8T params)</span></div>
+      <div><b>31</b><span>Best that fits a 24GB card: Muse Glimmer 1.5 30B</span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3 style="font-weight:700">Output speed, tokens per second</h3>
+    <p class="note" style="margin:4px 0 10px">One user, one stream. Local numbers are measured by owners at Q4-class quants. Cloud numbers come from Artificial Analysis.</p>
+    <div class="key"><span><i style="background:var(--g)"></i>Local hardware</span><span><i style="background:var(--ink)"></i>Cloud API</span></div>
+    <div class="bars" id="speed"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Rankings from independent tests</h2>
+  <p class="lede">Each score is out of 100 and averages two independent benchmarks, so no single vendor-friendly test decides it. A dash means no trustworthy measurement exists yet. Tap a row for the raw numbers, local speeds and caveats.</p>
+  <div class="tiers" id="tiers" role="group" aria-label="Model tier"></div>
+  <p class="note" id="tiernote"></p>
+  <div class="scroll"><table id="mt"><thead><tr id="mh"></tr></thead><tbody id="mb"></tbody></table></div>
+  <div class="how">
+    <div><b>Overall</b>Artificial Analysis Intelligence Index v5.1, at the model's highest effort. About 60% of its tests are private.</div>
+    <div><b>Coding</b>Average of Terminal-Bench 4.1 (run by AA) and LiveBench coding (refreshed questions).</div>
+    <div><b>Knowledge</b>Average of HLE-Diamond (expert questions, audited by Epoch) and AA-Omniscience accuracy.</div>
+    <div><b>Agentic</b>Average of AutomationBench-AA and LiveBench long-agentic tasks.</div>
+    <div><b>Honesty</b>AA-Omniscience non-hallucination rate: how often the model admits it doesn't know instead of making something up.</div>
+    <div><b>Security</b>Veracode Fall 2026 secure-code pass rate. No independent board covers the newest models yet.</div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Raw speed of common hardware</h2>
+  <p class="lede">The same small model (Llama 2 7B, Q4_0) on every machine, from llama.cpp's community scoreboards. Generation speed follows memory bandwidth. Prompt processing is where Macs, DGX Spark and Strix Halo fall furthest behind: 400-2,000 tokens/s versus 5,000-15,000 on an RTX 4090 or 5090. The M5 generation roughly tripled Apple's figure.</p>
+  <div class="bars" id="hwbars" style="margin-top:18px"></div>
+  <p class="note" style="margin-top:10px">Sources: <a href="https://github.com/ggml-org/llama.cpp/discussions/15013">llama.cpp CUDA scoreboard</a>, <a href="https://github.com/ggml-org/llama.cpp/discussions/4167">llama.cpp Apple Silicon thread</a>.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Which scores to trust, and which were dropped</h2>
+  <div class="rows" id="srcs"></div>
+  <h3 style="margin:28px 0 8px;font-weight:700">Left out on purpose</h3>
+  <div class="rows" id="drop"></div>
+  <h3 style="margin:28px 0 8px;font-weight:700">Read before comparing</h3>
+  <div class="rows" id="cav"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">Data gathered 18 December 2026 from Artificial Analysis, Epoch AI, LiveBench, Arena, Veracode, Vectara, llama.cpp benchmark threads and r/LocalLLaMA (via mirrors and digests). Snapshot, not live: models change monthly.</div></footer>
+
+<script>
+{
+/* ---------- DIGEST DATA ---------- */
+const S={s:['s','Strong'],m:['m','Moderate'],o:['o','Single'],v:['v','Vendor']};
+const bd=k=>`<span class="b ${S[k][0]}">${S[k][1]}</span>`;
+
+const HW=[
+ {id:'8',n:'8GB GPU',p:[
+  ['Gemma 4 E4B','QAT build; E2B on phones',null,'Default small model. On phones, LiteRT ran about 2.4x faster than a Q4 GGUF.','m'],
+  ['Qwen3.5 9B / 4B','Q4_K_M','','Solid all-rounders for laptops.','m'],
+  ['Qwen3.6-35B-A3B with MoE offload','Experts in 32GB system RAM','15','6GB RTX 2060 at about 90k context. Tuning matters a lot: other 8GB users got a third of that.','o']],
+  tip:'MoE models with about 3B active parameters run acceptably with the experts in system RAM, while dense 27B+ models don\'t.'},
+ {id:'16',n:'12-16GB GPU',p:[
+  ['Qwen3.8-27B','UD-IQ4_XS, MTP on, q4_0 KV, 64k','45.6','RTX 5060 Ti 16GB. The strongest model that fits, at a tight quant.','o'],
+  ['Qwen4-35B-A3B','Q4, -ncmoe 24, n-gram table on NVMe','33.7','RTX 3060 12GB. Falls to 10.5 if the table sits on a hard drive.','o'],
+  ['Gemma 4 26B-A4B QAT','About 15GB','','Better knowledge and prose than Qwen, and fits whole.','m']],
+  tip:'Keep the Qwen4 n-gram table off the GPU with -ot per_layer_token_embd=CPU and on an NVMe drive.'},
+ {id:'24',n:'24GB (3090 / 4090)',p:[
+  ['Qwen3.8-27B','Q4_K_M or UD-Q4_K_XL, about 17GB','47 / 109','RTX 4090 without / with MTP. The default pick for agentic coding; one user ran 80 tool calls unattended at 150k context on a 3090.','s'],
+  ['Qwen4-35B-A3B','UD-IQ4_XS, table in RAM','126.6','RTX 3090. Faster, but wordier and more overconfident than 3.8-27B.','o'],
+  ['Gemma 4 31B QAT','About 18GB','','Knowledge and writing "sidecar" when Qwen\'s trivia recall falls short.','m']],
+  tip:'MTP with 64k+ context can crash on 24GB ("failed to create MTP context"). Drop context or MTP.'},
+ {id:'32',n:'32GB (RTX 5090)',p:[
+  ['Qwen4-35B-A3B','UD-IQ4_NL, llama.cpp','198-239','Top of an 18-task local coding benchmark (99.9 vs 98.4 for Flash-Next).','o'],
+  ['Qwen3.8-27B','Q6_K + DFlash2','140-190 code','About 100 on prose and 62 with no drafting. Q6 helps on hard reasoning.','o'],
+  ['Inkling 2 Mini','NVFP4, Basalt engine','250-346','Very fast, but overthinks and has weak recall.','m']],
+  tip:'5090 gotchas: llama.cpp time-to-first-token at very long context was reported broken (about 30 min), and Xid 8 hangs are fixed with GGML_CUDA_DISABLE_GRAPHS=1.'},
+ {id:'96',n:'48-96GB multi-GPU',p:[
+  ['Qwen3.8-27B on 2x 3090','Q8 / INT4, vLLM + DFlash2','120 / 218','Prose / code. Tensor parallel across two cards.','o'],
+  ['Qwen3.8-Flash-Next','NVFP4, vLLM, table mmapped from disk','~110','96GB RTX PRO 6000 at about 170k context.','o'],
+  ['gpt-oss-120b','MXFP4, llama.cpp','196','RTX PRO 6000. Older but very fast and reliable.','m']],
+  tip:'For two or more GPUs and many users, vLLM beats llama.cpp. For one user, llama.cpp with drafting is catching up.'},
+ {id:'mac',n:'Mac 32-64GB',p:[
+  ['Qwen4-35B-A3B','MLX via Ollama, about 24GB','63-77','M4 Pro 48GB, warm.','o'],
+  ['Qwen3.8-27B','Q4, LM Studio','30','M5 Max 48GB in performance mode (15 in power-save).','o'],
+  ['Qwen3.8-Flash-Next','SSD expert streaming (Cherenkov)','8-22','Even a 32GB MacBook Air runs it, slowly.','o']],
+  tip:'Use MLX (oMLX, LM Studio MLX) over GGUF/Ollama on Mac: one M5 Max test gave 68 vs 36.6 t/s. Use llama.cpp Metal only when you need MTP or vision.'},
+ {id:'mac128',n:'Mac 128GB',p:[
+  ['Qwen3.8-27B','MLX','68','M5 Max 128GB.','o'],
+  ['gpt-oss-120b','MLX / oMLX','75-88','M4 Max at 1k context (46 at 16k); M5 Max at 4k.','m'],
+  ['Qwen3.5-122B-A10B','MLX 4-bit','55-66','M5 Max, 32k / 4k context.','o']],
+  tip:'Speed falls as context grows on every Mac. Check the context length behind a number before trusting it.'},
+ {id:'mac512',n:'Mac 256-512GB',p:[
+  ['DeepSeek V4.1 Flash','oMLX, about 410GB','50 / 67','M5 Ultra 512GB without / with MTP. Frontier-class open model at home.','o'],
+  ['GLM-5.3-Flash','llama.cpp, 278GB','32 / 48.5','M5 Ultra 512GB without / with MTP.','o'],
+  ['Kimi K2.6','oMLX 3-bit mix','20-22','M3 Ultra 512GB.','o']],
+  tip:'At long agent context, prompt processing ate 45-76% of session time. Prompt caching matters more than decode speed here.'},
+ {id:'strix',n:'Strix Halo 128GB',p:[
+  ['Qwen3.8-Flash-Next','Q4, halogen-flash-server or tuned HIP + MTP','~50 (82 code)','"The go-to model" for this box. Official llama.cpp gets only in the 20s.','m'],
+  ['Qwen4-35B-A3B','UD-IQ4_NL, ROCm','45-65','Without / with MTP.','o'],
+  ['GLM-5.3-Flash','EXL3 99.7GB, Kyojin engine','26-30','Biggest model that fits whole.','o']],
+  tip:'Official llama.cpp reaches about half the chip\'s theoretical throughput, so use the community forks. Add -lm dio to avoid GTT mmap lockups.'},
+ {id:'cpu',n:'CPU / RAM offload',p:[
+  ['gpt-oss-120b','Q4, 12-channel EPYC DDR5','36','Server CPU only. Memory channels are the bottleneck, not cores.','o'],
+  ['DeepSeek V4-Flash','UD-IQ3_S, RTX 3090 + 128GB DDR5','12.5','A frontier-scale MoE on a gaming PC.','o'],
+  ['Any 3B-active MoE','Dual-channel DDR5 desktop','low teens','Estimate from bandwidth, not measured.','v']],
+  tip:'Use MoE models with small active parameters. Dense 70B-class models drop to single digits on desktop RAM.'}
+];
+
+const USES=[
+ ['Agentic coding & tool use',[
+  ['Qwen3.8-27B (24-32GB)','Q4_K_M / UD-Q4_K_XL with q8 KV. Tool-call reliability is the standout.','s'],
+  ['Qwen4-35B-A3B','The fast challenger. Early verdicts are mixed: very verbose and more prone to hallucination.','m'],
+  ['Qwen3.8-Flash-Next (96-128GB)','Matched 3.8-27B on HumanEval+ at 0.4x the wall time.','m'],
+  ['DeepSeek V4-Flash / GLM-5.3-Flash','For big-RAM servers and 512GB Macs.','m']]],
+ ['General chat & assistant',[
+  ['Qwen3.8-27B at low or medium effort','Default is xhigh, which wastes tokens.','m'],
+  ['Gemma 4 31B / 26B-A4B QAT','When knowledge and natural prose matter more than tools.','m'],
+  ['Muse Glimmer 30B','Very token-efficient for long multi-turn chats.','m']]],
+ ['Reasoning & maths',[
+  ['Qwen3.8-27B','29/30 on AIME 2026 at FP8, xhigh, in one user\'s run.','o'],
+  ['Qwen3.8-Flash-Next','Leads the vendor tables (GPQA 91.7).','v']]],
+ ['Creative writing & roleplay',[
+  ['Gemma 4 31B and its finetunes','Weakest consensus of any category. SillyTavern is the usual frontend.','m'],
+  ['Muse Glimmer 30B','Ranks with far larger models on EQ-Bench Creative, but inconsistent; the chat template is suspected.','m'],
+  ['Avoid Qwen3.8 for prose','Widely called flat for fiction, finetunes included.','m']]],
+ ['Vision & OCR',[
+  ['Qwen3.8-27B + F16 mmproj','Newspaper OCR worked at about 1,000 image tokens.','m'],
+  ['Gemma 4 / Muse Glimmer','Load the mmproj file or they run text-only.','m']]],
+ ['Small models (phones, laptops)',[
+  ['Gemma 4 E4B / E2B','Under 8GB and on phones.','m'],
+  ['Qwen3.5 4B / 9B','Dependable small generalists.','m'],
+  ['LFM3, MiniCPM5-2B, Ornith 1.5 9B','Worth a try; each has a single good report.','o']]]
+];
+
+const TIPS=[
+ ['s','Fix the Qwen3.8 chat template','The official template crashes with enable_thinking=false, breaks tool calls whose arguments arrive as JSON strings, and drops mid-dialogue system messages. The community fix is froggeric/Qwen-Fixed-Chat-Templates.'],
+ ['s','Never go below q8_0 KV cache for agents','The rule of thumb is "Q4 model + Q8 KV". Gemma 4 suffers even at q8 (one study measured KL 0.377), while Qwen is fine at q8.'],
+ ['s','Speculative decoding is the speed story of 2026','MTP heads are built into Qwen3.8, Qwen4 and Flash-Next. DFlash/DFlash2 (llama.cpp PR #27342) gives 2.3-4.7x on code and little on prose. Use draft depth 2-3 and tune --spec-draft-p-min.'],
+ ['s','Qwen sampling settings','temp 1.0 (or 0.6), top_p 0.95, top_k 20, min_p 0. Some users see quality collapse after 10-20k thinking tokens at temp 1.0.'],
+ ['m','Turn Qwen3.8 reasoning effort down','A 4,800-task study found low matched xhigh (89.3%) at 1/7.5 of the tokens. Use --reasoning-effort low or medium. The llama.cpp web UI slider is a hard token cap, not the model\'s native effort.'],
+ ['m','Q4_K_M is enough for most uses','Qwen3.8-27B perplexity: 6.958 at Q4_K_M vs 6.956 at Q8. But "there are five different Q4s and they are not equal", and the Q6+ camp still sees gains on hard reasoning.'],
+ ['m','KLD is not a quant leaderboard','Unsloth\'s UD-IQ3_S had about 20% lower KLD than ByteShape\'s file, yet scored lower on real tasks (95.6% vs 97.3% of BF16). Above about 25GB, whose quant you pick stops mattering.'],
+ ['m','Headline "200 t/s" claims rarely reproduce','They use short contexts and Linux. Windows WDDM costs 10-15%, and long context costs far more.'],
+ ['m','Use -np 1 (--parallel 1)','Otherwise llama-server splits your context between slots.'],
+ ['m','Ollama lags on new architectures','It doesn\'t expose MTP flags. Use llama.cpp, LM Studio or MLX for new releases.'],
+ ['m','Abliterated models lose fidelity','Heretic and Huihui builds work, but don\'t give an abliterated model shell access in an agent.'],
+ ['m','Don\'t use 1-bit quants for agents','Unsloth\'s own advice. If you must, set presence_penalty 1.5.'],
+ ['o','Describe every tool','In one test, removing tool descriptions dropped success from 15/15 to 0/6. Put critical tools last.']
+];
+
+const HYPE=[
+ ['"Qwen3.8-27B is Opus-level"','Artificial Analysis put it "neck and neck" with DeepSeek V4. A top-voted reply rejected AA\'s idea of intelligence, and a separate thread was titled "Qwen 3.8 isn\'t Opus 4.6 level. Let\'s not be silly." Verdict: best local model, not a frontier replacement.','m'],
+ ['Muse Glimmer\'s launch charts','Meta compared it with the four-month-old Qwen3.6 days before Qwen3.8 shipped. The sub called that cherry-picking. It is still liked for efficiency and writing, but weak at long agentic coding.','m'],
+ ['"Open weights" that nobody can run','Kimi K3 (2.8T params, about 1.4TB at 4-bit) prompted a 581-upvote "what is actually local about this anymore?" thread, and a 541-upvote plea for Qwen to keep shipping 27B-122B sizes.','m'],
+ ['Inkling 2 Mini launch','The biggest launch thread of the period (about 1,550 upvotes). Fast, but it overthinks (about 19k thinking tokens without finishing in one test). Early GGUFs produced gibberish (perplexity 28.4, 2.91 after the fix).','m'],
+ ['Qwen4-35B-A3B "new champion"','Wins one 18-task benchmark, but it is the wordiest model in its class (about 205k output tokens per AA task), and Hacker News users find it more overconfident than 3.8-27B. MTP weights were slow at launch; fixed weights shipped Dec 7.','m'],
+ ['A new 95B Mistral MoE (Dec 17-18)','Listed on Artificial Analysis as Mistral 5 Nano (index 33). The top Reddit comment says it beats GLM-5.3-Flash. Too new for a verdict.','o']
+];
+
+const REL=[
+ ['Apr (carried in)','Gemma 4 family, Qwen3.6 27B / 35B-A3B','Gemma 4 QAT checkpoints in June made 26B-A4B fit in about 15GB. Qwen3.6-27B was the 24GB default until August.'],
+ ['Apr-Jun','GLM-5.1 / 5.2 (about 750B, MIT)','The first open model people "daily drive", but out of reach locally: even the 2-bit GGUF is 238GB.'],
+ ['Jul 2','Poolside Laguna XS / S 2.1','Lukewarm. Reviews mostly repeated vendor numbers.'],
+ ['Jul 16-27','Kimi K3 (2.8T / 104B active)','Strong, but sparked the "not local anymore" backlash.'],
+ ['Jul 31','DeepSeek V4-Flash (284B / 13B active, MIT)','Loved by big-RAM and CPU-offload owners. One heavy user preferred its Vision variant over Flash-Next for professional coding.'],
+ ['Aug 10','Meta Muse Glimmer 30B (dense, Apache 2.0)','Meta\'s return to open weights. Small KV cache (about 13KB/token vs about 64KB for Qwen), fast, good writer.'],
+ ['Aug 12-14','Qwen3.8-27B (dense, Apache 2.0, vision)','The release of the period. Big jump in local agentic coding; trivia recall regressed vs 3.6.'],
+ ['Aug 25-27','GLM-5.3-Flash (320B / 18B, MIT), Qwen3.8-Flash-Next (176B / 6B active)','Flash-Next is the first frontier MoE that streams from SSD, and became the 96-128GB default.'],
+ ['Oct-Nov','Mistral Large 4, Tencent Hy4 Flash, Inkling 2 Mini','Large 4 is datacenter-only. Hy4 Flash had a well-attended AMA. Inkling 2 Mini was the biggest launch thread.'],
+ ['Dec 3-4','Qwen4-35B-A3B (Apache 2.0)','Most-liked model on Hugging Face in mid-December. Mixed verdicts so far.'],
+ ['Dec 17-18','95B Mistral MoE','Just landed; see the hype check.']
+];
+
+const TOOLS=[
+ ['Engines',[['llama.cpp','The default. Pin a bNNNNN build for new models; DFlash2 and MTP are now in.'],['ik_llama.cpp','State-of-the-art quants; MTP and DFlash landed here first.'],['vLLM','For NVFP4, multi-GPU and serving several users.'],['oMLX / MLX','The fastest path on Mac, plus the community benchmark database at omlx.ai.']]],
+ ['Models & quants',[['Unsloth','Dynamic GGUFs and per-model guides. Occasional layout and metadata glitches at launch.'],['ByteShape','Quants with unusually rigorous task-based evaluation.'],['froggeric/Qwen-Fixed-Chat-Templates','The fix for Qwen3.8 template bugs.'],['Heretic (p-e-w)','Automatic abliteration, if you need uncensored.']]],
+ ['Front ends & hardware',[['LM Studio, Open WebUI','The usual chat front ends; SillyTavern for roleplay.'],['llama-swap','Hot-swaps models behind one endpoint.'],['lhl/strix-halo-testing, halogen-flash-server','The Strix Halo starting points.'],['Project Showcase megathread','r/LocalLLaMA\'s fortnightly thread for community projects.']]]
+];
+
+/* ---------- MODELS DATA ---------- */
+/* ii overall, tb TerminalBench4.1, lc LiveBench coding, hd HLE-Diamond, oa Omni accuracy, nh Omni non-halluc, ab AutomationBench, la LiveBench long_agentic, ve Veracode */
+const M=[
+ {n:'Claude Fable 5.2',mk:'Anthropic',t:'p',d:'Nov 2026',ii:61.6,tb:61.6,lc:79.2,hd:80.2,oa:79.1,nh:40.7,ab:81.3,la:82.9,pi:8,po:40,sp:108,tt:'259 s at Max, 29 s at High',x:['#1 on SEAL SWE Atlas, FrontierSWE and Arena Agent Index','Best factual recall (SimpleQA Verified 94.0)']},
+ {n:'GPT-6.3 Astra',mk:'OpenAI',t:'p',d:'Dec 2026',ii:61.5,tb:66.2,lc:88.6,hd:73.9,oa:65.4,nh:36.0,ab:82.4,la:74.4,pi:8,po:40,sp:57,tt:'152 s at Max, 14 s at High',x:['#1 on Arena text (1550) and WebDev (1942)','#1 on Epoch Capabilities Index (174.7)','Lowest honesty score of the frontier group']},
+ {n:'Gemini 4 Neon',mk:'Google',t:'p',d:'Nov 2026',ii:59.1,tb:65.2,lc:79.0,hd:71.3,oa:60.5,nh:85.6,ab:89.3,la:82.6,pi:3,po:15,sp:123,tt:'53 s at xhigh',x:['#1 LiveBench overall and AutomationBench','Strong honesty for its intelligence level']},
+ {n:'Gemini 4 Carbon',mk:'Google',t:'p',d:'Nov 2026',ii:55,tb:66.2,lc:83.3,hd:69.1,oa:58.3,nh:88.6,ab:77.5,la:71.8,pi:4,po:20,sp:83,tt:'65 s',x:['Best non-hallucination rate among frontier models','#1 APEX-Agents (84.2)']},
+ {n:'Claude Opus 5.5',mk:'Anthropic',t:'p',d:'Sep 2026',ii:55.1,tb:59.1,lc:79.3,hd:67.9,oa:65.5,nh:49.7,ab:64.7,la:72.8,ve:73,pi:4,po:20,sp:115,tt:'356 s at Max, 33 s at High',x:['Joint best on Veracode secure code (73%)','Lowest risk on SEAL Fortress safety board','Highest GDPval-AA (1866)']},
+ {n:'Gemini Helium',mk:'Google',t:'p',d:'Dec 2026',ii:54.8,tb:61.6,lc:73.8,hd:64.7,oa:55.9,nh:81.9,ab:85.2,la:72.0,pi:1.5,po:7.5,sp:251,tt:'25 s at xhigh, 2.7 s at Low',x:['Released the day this was gathered','Best intelligence per dollar among frontier models']},
+ {n:'GPT-6.2 Sol',mk:'OpenAI',t:'p',d:'Nov 2026',ii:53.8,tb:60.1,lc:77.8,hd:64.0,oa:61.6,nh:44.6,ab:68.9,la:63.6,pi:2,po:10,sp:63,tt:'118 s at Max, 1.8 s at Low',x:['Older GPT-6 Sol scored 73% on Veracode']},
+ {n:'Claude Sonnet 5.5',mk:'Anthropic',t:'p',d:'Sep 2026',ii:52.0,tb:65.2,lc:68.7,hd:53.3,oa:51.5,nh:56.7,ab:69.3,la:62.5,ve:72,pi:2,po:10,sp:149,tt:'262 s at Max, 10 s at High',x:['Strong terminal-agent score for the price']},
+ {n:'MiniMax-M4',mk:'MiniMax',t:'p',d:'Dec 2026',ii:42.7,tb:56.1,lc:60.2,hd:43.7,oa:41.0,nh:58.4,ab:71.4,la:50.9,pi:0.8,po:3.1,sp:82,tt:'120 s',x:['Weights not released (2.7T / 66B active)']},
+ {n:'Muse Wonder',mk:'Meta',t:'p',d:'Oct 2026',ii:39.9,tb:53.5,lc:56.9,hd:39.0,oa:38.0,nh:79.1,ab:56.0,la:46.2,pi:4,po:20,sp:126,tt:'22 s',x:['#1 SEAL HiL-Bench','#5 on Arena text']},
+ {n:'Qwen4 Max',mk:'Alibaba',t:'p',d:'Nov 2026',ii:39.2,tb:47.5,lc:47.1,hd:44.9,oa:43.7,nh:71.6,ab:73.6,la:46.6,pi:1.5,po:4.5,sp:86,tt:'75 s',x:['API only']},
+ {n:'GLM-5.4',mk:'Z.ai',t:'p',d:'Dec 2026',ii:37.2,tb:46.5,lc:60.4,hd:36.9,oa:26.0,nh:88.1,ab:57.6,la:41.3,pi:1.4,po:4.4,sp:92,tt:'35 s',x:['API only so far','Refuses rather than guesses: high honesty, low recall']},
+ {n:'Claude Haiku 5.5',mk:'Anthropic',t:'p',d:'Oct 2026',ii:34.1,tb:33.3,lc:68.8,hd:29.6,oa:34.7,nh:65.8,ab:45.9,la:47.9,pi:0.1,po:0.5,sp:259,tt:'178 s at Max',x:['Cheapest premium model here']},
+ {n:'Grok 4.7',mk:'xAI',t:'p',d:'Sep 2026',ii:34.0,tb:24.2,lc:50.3,hd:23.2,oa:42.7,nh:80.0,ab:68.7,la:45.3,ve:69,pi:2,po:6,sp:95,tt:'53 s',x:['500k context']},
+
+ {n:'Kimi K3.1 Pro',mk:'Moonshot',t:'o',d:'Oct 2026',ii:43.1,tb:68.2,lc:51.0,hd:37.3,oa:48.9,nh:62.7,ab:73.2,la:38.7,pi:2,po:10,sp:35,fx:'400 (Systalyze)',tt:'154 s',pa:'2.8T / 104B active',lic:'Kimi licence (restricted commercial)',x:['Its Terminal-Bench 68.2 is the highest of any model and looks anomalous','About 1.4TB at 4-bit: not realistically local']},
+ {n:'DeepSeek V4.1 Flash',mk:'DeepSeek',t:'o',d:'Dec 2026',ii:37.7,tb:53.0,lc:67.3,hd:33.1,oa:38.8,nh:35.8,ab:75.8,la:45.8,pi:0.3,po:1.2,sp:233,fx:'872 (Fireworks)',tt:'26 s',pa:'552B / 16B active',lic:'MIT',lh:50,lw:'M5 Ultra 512GB',loc:[['M5 Ultra 512GB','oMLX, about 410GB','50 (67 with MTP)','o'],['RTX 3090 + 128GB DDR5','V4-Flash-0731 UD-IQ3_S','12.5','o']],x:['Lowest Vectara hallucination rate measured (4.2%), but low Omniscience honesty']},
+ {n:'Mistral 5 Flash (preview)',mk:'Mistral + NVIDIA',t:'o',d:'Dec 2026',ii:36.7,tb:44.4,lc:66.3,hd:32.7,oa:36.7,nh:54.9,ab:79.3,la:46.3,pi:0.21,po:0.6,sp:229,tt:'34 s',pa:'422B / 24B active',lic:'Modified MIT (big firms need a deal)',x:['Vendor Cyber Index 65.0 is self-reported and preliminary']},
+ {n:'Amazon Ergo',mk:'Amazon',t:'o',d:'Dec 2026',ii:34.8,tb:49.0,lc:65.6,hd:20.5,oa:34.0,nh:77.4,ab:70.1,la:43.9,pi:1,po:3,sp:331,tt:'17 s',pa:'About 1.1T',lic:'Restricted open-weight licence',x:[]},
+ {n:'Tencent Hy4',mk:'Tencent',t:'o',d:'Nov 2026',ii:32.2,tb:37.9,hd:32.7,oa:50.0,nh:10.9,ab:69.0,pi:0.83,po:2.5,sp:96,tt:'63 s',pa:'774B',lic:'Tencent Hy licence',x:['Very hallucination-prone: answers almost everything, right or not']},
+ {n:'Inkling 2 Small',mk:'Thinking Machines',t:'o',d:'Nov 2026',ii:27.8,tb:13.6,lc:69.8,hd:28.7,oa:33.8,nh:73.3,ab:42.5,la:28.8,pi:0.3,po:1,sp:139,tt:'34 s',pa:'594B',lic:'Apache 2.0',x:[]},
+ {n:'Muse Spark Open',mk:'Meta',t:'o',d:'Oct 2026',tb:8.1,hd:26.3,oa:42.0,nh:72.0,ab:41.3,pi:1.25,po:4.25,sp:167,tt:'11 s',pa:'816B / 42B active',lic:'Muse model licence',x:['Apple showed it at 36.7 t/s across four M5 Ultras (vendor demo)']},
+ {n:'Mistral Large 4',mk:'Mistral',t:'o',d:'Oct 2026',ii:24,tb:24.7,oa:26.0,nh:71.8,pi:0.7,po:2.1,sp:103,pa:'1.05T / 52B active',lic:'Mistral open-weight licence',x:['Index at High effort']},
+
+ {n:'Muse Glimmer 1.5 30B',mk:'Meta',t:'l',d:'2026',ii:31.0,tb:34.8,hd:24.7,oa:20.9,nh:66.1,ab:54.7,pa:'30B dense',lic:'Apache 2.0',fit:'24GB at Q4 (about 17GB)',x:['Highest-scoring model that fits a single 24GB card','No trustworthy local speed numbers yet','Small KV cache makes long chats cheap']},
+ {n:'Mistral 5 Nano',mk:'Mistral',t:'l',d:'Dec 2026',ii:33.3,tb:32.8,lc:61.5,hd:24.6,oa:19.7,nh:82.4,ab:75.2,la:39.5,pi:0.105,po:0.3,sp:361,tt:'20 s',pa:'95B MoE',lic:'Mistral open-weight licence',fit:'About 64GB+ at Q4 (estimate)',x:['Released a day ago: no local speeds or community verdict yet']},
+ {n:'GLM-5.3-Flash',mk:'Z.ai',t:'l',d:'Aug 2026',ii:25.9,tb:32.8,lc:63.4,hd:18.2,oa:28.2,nh:61.7,ab:54.0,la:20.7,pi:0.15,po:0.5,sp:62,tt:'86 s',pa:'320B / 18B active',lic:'MIT',fit:'128GB (EXL3 99.7GB)',lh:30,lw:'Strix Halo 128GB',loc:[['Strix Halo 128GB','EXL3, Kyojin engine','26-30','o'],['M5 Ultra 512GB','llama.cpp, 278GB','32 (48.5 with MTP)','o']],x:[]},
+ {n:'Qwen4-35B-A3B',mk:'Alibaba',t:'l',d:'Dec 2026',ii:23.9,tb:21.2,lc:53.1,hd:11.1,oa:18.9,nh:79.6,ab:49.1,la:24.7,pi:0.06,po:0.36,sp:101,fx:'321 (Makora)',tt:'45 s',pa:'35B / 3B active + SSD table',lic:'Apache 2.0',fit:'12GB+ with offload, 24GB whole',lh:220,lw:'RTX 5090',loc:[['RTX 3060 12GB','Q4, -ncmoe 24','33.7','o'],['RTX 3090','Q4, llama.cpp','126.6','o'],['RTX 5090','UD-IQ4_NL, llama.cpp','198-239','o'],['M4 Pro 48GB','MLX via Ollama','63-77','o'],['M5 Pro 48GB','not stated','~120','o'],['Strix Halo 128GB','UD-IQ4_NL, ROCm','45 (63-65 with MTP)','o'],['M5 Ultra 256GB','oMLX 8-bit + MTP','115','o']],x:['Very wordy: about 205k output tokens per AA task','Your own GPU is faster than the official cloud API']},
+ {n:'Qwen3.8-Flash-Next',mk:'Alibaba',t:'l',d:'Aug 2026',tb:24.2,hd:16.3,oa:23.5,nh:53.2,ab:54.8,pi:0.15,po:0.47,sp:92,tt:'61 s',pa:'176B / 6B active',lic:'Qwen Community Licence',fit:'96-128GB, or SSD streaming',lh:110,lw:'RTX PRO 6000 96GB',loc:[['MacBook Air M4 32GB','SSD expert streaming','8-22','o'],['Strix Halo 128GB','halogen-flash-server / HIP + MTP','~50 (82 on code)','m'],['RTX PRO 6000 96GB','NVFP4, vLLM','~110','o'],['RTX 5090','IQ3_S, llama.cpp','223-231','o']],x:['No AA index at max effort; scores at High']},
+ {n:'Inkling 2 Mini',mk:'Thinking Machines',t:'l',d:'Nov 2026',ii:19.0,tb:5.6,lc:46.4,hd:15.2,oa:20.5,nh:63.4,ab:38.3,la:18.9,pi:0.15,po:0.5,sp:93,tt:'68 s',pa:'26B / 3.4B active',lic:'Apache 2.0',fit:'32GB+',lh:298,lw:'RTX 5090',loc:[['RTX 5090','NVFP4, Basalt engine','250-346','o'],['Strix Halo 128GB','Vulkan','~27','o'],['M1 Pro 32GB','Q4','~10','o']],x:['Overthinks badly; early GGUFs were broken']},
+ {n:'Qwen3.8-27B',mk:'Alibaba',t:'l',d:'Aug 2026',pa:'27B dense, vision',lic:'Apache 2.0',fit:'16GB tight, 24GB comfortable',lh:109,lw:'RTX 4090 + MTP',loc:[['RTX 5060 Ti 16GB','UD-IQ4_XS + MTP','45.6','o'],['RTX 4090','UD-Q4_K_XL','47 (109 with MTP)','m'],['RTX 5090','Q6_K + DFlash2','62 (140-190 on code)','o'],['2x RTX 3090','vLLM + DFlash2','120 prose / 218 code','o'],['RX 7900 XTX','UD-IQ4_XS','22-30 (28-40 with MTP)','o'],['M5 Max 128GB','MLX','68','o']],x:['The community\'s top local pick, but not yet scored by Artificial Analysis or LiveBench','Benchmarks people cite for it are mostly vendor or single-user runs']},
+ {n:'Gemma 4 31B',mk:'Google',t:'l',d:'Apr 2026',hd:7.2,oa:19.9,nh:14.5,sp:35,tt:'21 s',pa:'31B dense',lic:'Gemma licence',fit:'24GB with QAT (about 18GB)',lh:160,lw:'RTX 5090 + MTP',loc:[['2x RTX 3090','vLLM INT4 + MTP','106-109','o'],['RTX 5090','MTP','160','o'],['DGX Spark','vLLM INT4 AWQ','10.6','o']],x:['Independent GPQA Diamond 86.6 (Epoch)','Vectara hallucination rate 7.4%','Better at trivia and prose than Qwen']},
+ {n:'Gemma 4 26B-A4B',mk:'Google',t:'l',d:'Apr 2026',hd:6.2,oa:18.4,nh:13.7,pi:0.08,po:0.3,sp:121,tt:'25 s',pa:'26B / 4B active',lic:'Gemma licence',fit:'16GB with QAT (about 15GB)',lh:128,lw:'RTX 3090',loc:[['RTX 3090','Q4_K_XL, llama.cpp','128','o'],['2x RTX 3090','vLLM AWQ','139 (155-207 with MTP)','o'],['DGX Spark','vLLM FP8','39','o']],x:['Hurt by quantized KV cache more than most models']},
+ {n:'gpt-oss-120b',mk:'OpenAI',t:'l',d:'Aug 2025',hd:3.8,oa:21.7,nh:13.1,pi:0.15,po:0.6,sp:252,fx:'1,550 (Cerebras)',tt:'9 s',pa:'117B / 5.1B active',lic:'Apache 2.0',fit:'About 64GB (MXFP4)',lh:196,lw:'RTX PRO 6000',loc:[['RTX 3090 + 96GB DDR5','MoE offload','30+','o'],['Strix Halo 128GB','ROCm','45-53','s'],['DGX Spark','llama.cpp','58-60','s'],['M4 Max 128GB','oMLX','75 (46 at 16k)','o'],['M5 Max 128GB','MLX','88','o'],['RTX PRO 6000 96GB','llama.cpp','196','s'],['EPYC, 12-ch DDR5, CPU only','Q4','36','o']],x:['Over a year old and no longer scored by AA\'s current index','Vectara hallucination rate 14.2%']},
+ {n:'gpt-oss-20b',mk:'OpenAI',t:'l',d:'Aug 2025',hd:4.8,pi:0.05,po:0.22,sp:182,fx:'about 1,000 (Groq, vendor figure)',tt:'23 s',pa:'21B MoE',lic:'Apache 2.0',fit:'16GB',lh:222,lw:'RTX 4090',loc:[['RTX 3060 12GB','MXFP4, partial offload','31','s'],['RTX 5060 Ti 16GB','MXFP4','112','s'],['RTX 3090','MXFP4','162','s'],['RTX 4090','MXFP4','222','s'],['RTX 5090','MXFP4','283','s'],['M4 Max','MXFP4','92','s'],['Strix Halo','HIP','47','s']],x:['Measured in llama.cpp\'s official guide, the most reliable speed data here']}
+];
+
+const TIER={p:['Premium (closed)','Paid API models. Highest scores, no weights to download.'],o:['Open weights','Downloadable, but most need a server or a 512GB Mac to run.'],l:['Runs locally','Fits on one consumer machine (up to a 128GB Mac or Strix Halo). Speeds are owner-measured.']};
+
+const SPEED=[
+ ['gpt-oss-120b on Cerebras',1550,'c'],
+ ['DeepSeek V4.1 Flash, Fireworks fast',872,'c'],
+ ['gpt-oss-120b on Groq',356,'c'],
+ ['Claude Haiku 5.5',259,'c'],
+ ['Gemini Helium',251,'c'],
+ ['Qwen4-35B-A3B, RTX 5090',220,'l'],
+ ['Claude Sonnet 5.5',149,'c'],
+ ['Qwen4-35B-A3B, RTX 3090',127,'l'],
+ ['Gemini 4 Neon',123,'c'],
+ ['Claude Opus 5.5',115,'c'],
+ ['Qwen3.8-27B, RTX 4090 + MTP',109,'l'],
+ ['Claude Fable 5.2',108,'c'],
+ ['gpt-oss-120b, M5 Max 128GB',88,'l'],
+ ['GPT-6.3 Astra',57,'c'],
+ ['gpt-oss-120b, Strix Halo',49,'l']
+];
+const HWB=[['RTX 5090',300],['RTX 4090',189],['RTX 5080',185],['RTX 5070 Ti',182],['RTX 3090',162],['RTX 4080 Super',148],['M5 Max (40-core)',120],['M2 Ultra',94],['M3 Ultra',92],['M4 Max (40-core)',83],['RTX 3060 12GB',77],['DGX Spark',57],['M4 Pro',51],['M5 (base)',32]];
+
+const SRC=[
+ ['Artificial Analysis','Runs every test itself on one harness, and since October about 60% of its index uses private test sets. It also measures price and speed live. Weakness: the composite weighting is its own choice, and effort level swings scores by 10+ points.'],
+ ['Epoch AI','Runs GPQA, SimpleQA Verified and FrontierMath with public logs, and publishes audits of benchmarks themselves. Some of its "external" rows copy vendor system cards.'],
+ ['LiveBench (Dec 16 release)','Questions refresh regularly and answers are graded against ground truth, which resists training-data contamination.'],
+ ['Arena (formerly LMArena)','Millions of blind human votes. It measures preference, not correctness, and has been gamed by labs testing private variants, so it is shown only as a side note.'],
+ ['Veracode Fall 2026','An independent secure-code study across four languages. It predates Gemini 4, Fable 5.2 and GPT-6.3, so most security cells are empty.'],
+ ['Vectara HHEM','Reproducible hallucination rate when summarising given documents. A narrow measure, and many new models are missing.']
+];
+const DROP=[
+ ['SWE-bench Verified','Saturated and contamination-prone; no independent runs of late-2026 models.'],
+ ['SWE-Bench Pro','Epoch rated it "Flawed": audits found 24-30% of tasks broken.'],
+ ['ARC-AGI-3','Rated "Flawed" by Epoch. ARC-AGI-2 is saturated at about 96%.'],
+ ['Aider Polyglot, BFCL, tau-bench','Stale. No entries for current frontier models.'],
+ ['Cybench','Saturated, and recent numbers come from vendor system cards.'],
+ ['Vendor launch charts','Self-selected comparisons and effort settings. Never used here.']
+];
+const CAV=[
+ ['Effort level changes everything','Claude Fable 5.2 scores 62 at Max but 51 at Low. Every number here is at the model\'s top effort, which can mean minutes of thinking before the first word (the "time to answer" in each row\'s details).'],
+ ['Tokens per second is not time to finish','A fast model that thinks for 200k tokens can finish later than a slower, terser one. Qwen4-35B-A3B is the extreme case.'],
+ ['Local speeds drop with context','Most local numbers are at 1-8k tokens of context. At 32k+ they often halve.'],
+ ['Cheapest cloud prices are often quantized','OpenRouter\'s lowest prices are frequently fp4 endpoints. Prices here are first-party.']
+];
+
+/* ---------- RENDER: digest ---------- */
+const $=id=>document.getElementById(id);
+let hwSel='24';
+try{hwSel=localStorage.getItem('hw')||hwSel}catch(e){}
+function drawHW(){
+  $('hw').innerHTML=HW.map(h=>`<button type="button" data-h="${h.id}" aria-pressed="${h.id===hwSel}">${h.n}</button>`).join('');
+  const h=HW.find(x=>x.id===hwSel)||HW[2];
+  $('hwout').innerHTML=h.p.map(([m,q,sp,t,s])=>`<div class="pick"><div><h3>${m} ${bd(s)}</h3><span class="note">${q}</span></div><div class="sp">${sp?sp+'<small>tokens/s</small>':''}</div><p>${t}</p></div>`).join('')+`<div class="tipbox"><b>Tip:</b> ${h.tip}</div>`;
+}
+$('hw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hwSel=b.dataset.h;try{localStorage.setItem('hw',hwSel)}catch(e){}drawHW()});
+drawHW();
+$('uses').innerHTML=USES.map(([h,l])=>`<div class="card"><h3>${h}</h3><ul>${l.map(([m,t,s])=>`<li><strong>${m} ${bd(s)}</strong><span>${t}</span></li>`).join('')}</ul></div>`).join('');
+$('tips').innerHTML=TIPS.map(([s,h,t])=>`<div class="row"><div>${h}<div class="meta">${bd(s)}</div></div><p>${t}</p></div>`).join('');
+$('hype').innerHTML=HYPE.map(([h,t,s])=>`<div class="row"><div>${h}<div class="meta">${bd(s)}</div></div><p>${t}</p></div>`).join('');
+$('rel').innerHTML=REL.map(([d,m,t])=>`<div class="row"><div>${m}<div class="meta">${d}</div></div><p>${t}</p></div>`).join('');
+$('tools').innerHTML=TOOLS.map(([h,l])=>`<div class="card"><h3>${h}</h3><ul>${l.map(([m,t])=>`<li><strong>${m}</strong><span>${t}</span></li>`).join('')}</ul></div>`).join('');
+
+/* ---------- RENDER: models ---------- */
+const av=(...a)=>{a=a.filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+M.forEach(m=>{m.ov=m.ii??null;m.co=av(m.tb,m.lc);m.kn=av(m.hd,m.oa);m.ag=av(m.ab,m.la);m.ho=m.nh??null;m.se=m.ve??null;m.pr=m.po??null});
+const COLS=[
+ ['n','Model'],['ov','Overall'],['co','Coding'],['kn','Knowledge'],['ag','Agentic'],['ho','Honesty'],['se','Security'],['pr','$ / M out'],['sp','Cloud t/s'],['lh','Local t/s']
+];
+let tier='p',sortK='ov',sortD=-1,open=new Set();
+try{tier=localStorage.getItem('tier')||tier}catch(e){}
+const f1=v=>v==null?'':(Math.round(v*10)/10).toString();
+function cell(k,m){
+  const v=m[k];
+  if(k==='n')return `<td><b>${m.n}</b><small>${m.mk} · ${m.d}</small></td>`;
+  if(['ov','co','kn','ag','ho','se'].includes(k))return v==null?'<td class="na">-</td>':`<td class="sc" style="--w:${v/100}">${Math.round(v)}</td>`;
+  if(k==='pr')return v==null?'<td class="na">-</td>':`<td>$${v<1?v.toFixed(2):v}</td>`;
+  if(k==='sp')return v==null?'<td class="na">-</td>':`<td>${v}</td>`;
+  if(k==='lh')return v==null?'<td class="na">-</td>':`<td>${v}<br><small class="note">${m.lw}</small></td>`;
+}
+function detail(m){
+  const raw=[['AA Intelligence Index',m.ii],['Terminal-Bench 4.1',m.tb],['LiveBench coding',m.lc],['HLE-Diamond',m.hd],['Omniscience accuracy',m.oa],['AutomationBench-AA',m.ab],['LiveBench long-agentic',m.la],['Non-hallucination rate',m.nh],['Veracode secure code',m.ve]].filter(r=>r[1]!=null);
+  const cloud=[m.sp!=null?`First-party API: ${m.sp} tokens/s`:'No first-party cloud speed measured',m.fx?`Fastest provider: ${m.fx} tokens/s`:'',m.tt?`Time to first answer token: ${m.tt}`:'',m.pi!=null?`Price: $${m.pi} in / $${m.po} out per million tokens`:''].filter(Boolean);
+  const meta=[m.pa?`Size: ${m.pa}`:'',m.lic?`Licence: ${m.lic}`:(m.t==='p'?'Licence: proprietary':''),m.fit?`Memory needed: ${m.fit}`:''].filter(Boolean);
+  return `<div class="dg">
+   <div><h4>Raw independent scores</h4><ul>${raw.map(([a,b])=>`<li>${a}: ${b}</li>`).join('')||'<li>None published yet</li>'}</ul></div>
+   <div><h4>Cloud</h4><ul>${cloud.map(c=>`<li>${c}</li>`).join('')}</ul>${meta.length?`<h4 style="margin-top:8px">Model</h4><ul>${meta.map(c=>`<li>${c}</li>`).join('')}</ul>`:''}</div>
+   ${m.loc?`<div><h4>Measured locally (tokens/s)</h4><ul>${m.loc.map(([h,s,v,b])=>`<li><b>${v}</b> on ${h}, ${s} ${bd(b)}</li>`).join('')}</ul></div>`:''}
+   ${m.x&&m.x.length?`<div><h4>Notes</h4><ul>${m.x.map(c=>`<li>${c}</li>`).join('')}</ul></div>`:''}
+  </div>`;
+}
+function drawTable(){
+  $('tiers').innerHTML=Object.entries(TIER).map(([k,[n]])=>`<button type="button" data-t="${k}" aria-pressed="${k===tier}">${n} (${M.filter(m=>m.t===k).length})</button>`).join('');
+  $('tiernote').textContent=TIER[tier][1];
+  const cols=COLS.filter(([k])=>tier==='p'?k!=='lh':true);
+  $('mh').innerHTML=cols.map(([k,n])=>`<th scope="col"><button type="button" data-k="${k}" ${k===sortK?`data-dir="${sortD<0?'↓':'↑'}"`:''}>${n}</button></th>`).join('');
+  const rows=M.filter(m=>m.t===tier).sort((a,b)=>{
+    if(sortK==='n')return sortD*a.n.localeCompare(b.n);
+    const x=a[sortK],y=b[sortK];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return sortD*(x-y)});
+  $('mb').innerHTML=rows.map(m=>{const id=M.indexOf(m);return `<tr class="m" data-i="${id}" tabindex="0" aria-expanded="${open.has(id)}">${cols.map(([k])=>cell(k,m)).join('')}</tr>`+(open.has(id)?`<tr class="dt"><td colspan="${cols.length}">${detail(m)}</td></tr>`:'')}).join('');
+}
+$('tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tier=b.dataset.t;try{localStorage.setItem('tier',tier)}catch(e){}if(tier==='p'&&sortK==='lh'){sortK='ov'}drawTable()});
+$('mh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k===sortK)sortD=-sortD;else{sortK=k;sortD=k==='n'||k==='pr'?1:-1}drawTable()});
+const tog=tr=>{const i=+tr.dataset.i;open.has(i)?open.delete(i):open.add(i);drawTable()};
+$('mb').addEventListener('click',e=>{const tr=e.target.closest('tr.m');if(tr)tog(tr)});
+$('mb').addEventListener('keydown',e=>{const tr=e.target.closest('tr.m');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog(tr);const n=document.querySelector(`tr.m[data-i="${tr.dataset.i}"]`);n&&n.focus()}});
+drawTable();
+
+const CAP=400;
+$('speed').innerHTML=SPEED.map(([n,v,k])=>{const off=v>CAP;return `<div class="bar ${k==='l'?'lo':'cl'}${off?' off':''}"><span>${n}</span><div class="tr"><div class="f" style="width:${Math.min(v,CAP)/CAP*100}%"></div><span class="v" style="${off?'right:0;color:var(--bg);padding-right:8px':`left:${Math.min(v,CAP)/CAP*100}%`}">${v.toLocaleString()}${off?' →':''}</span></div></div>`}).join('');
+const HM=320;
+$('hwbars').innerHTML=HWB.map(([n,v])=>`<div class="bar ${/^M\d|Spark/.test(n)?'cl':'lo'}"><span>${n}</span><div class="tr"><div class="f" style="width:${v/HM*100}%"></div><span class="v" style="left:${v/HM*100}%">${v} t/s</span></div></div>`).join('');
+$('srcs').innerHTML=SRC.map(([h,t])=>`<div class="row"><div>${h}</div><p>${t}</p></div>`).join('');
+$('drop').innerHTML=DROP.map(([h,t])=>`<div class="row"><div>${h}</div><p>${t}</p></div>`).join('');
+$('cav').innerHTML=CAV.map(([h,t])=>`<div class="row"><div>${h}</div><p>${t}</p></div>`).join('');
+
+/* ---------- routing ---------- */
+function route(){
+  const p=location.hash==='#models'?'models':'digest';
+  $('digest').hidden=p!=='digest';$('models').hidden=p!=='models';
+  $('t-digest').toggleAttribute('aria-current',p==='digest');$('t-models').toggleAttribute('aria-current',p==='models');
+  if(p==='digest')$('t-digest').setAttribute('aria-current','page');else $('t-models').setAttribute('aria-current','page');
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+route();
+
+addEventListener('claude:export',e=>e.detail.setRows('#mt',M.map(m=>({Model:m.n,Maker:m.mk,Tier:TIER[m.t][0],Overall:f1(m.ov),Coding:f1(m.co),Knowledge:f1(m.kn),Agentic:f1(m.ag),Honesty:f1(m.ho),Security:f1(m.se),'$ / M out':m.po??'','Cloud t/s':m.sp??'','Local t/s':m.lh?`${m.lh} (${m.lw})`:''}))));
+}
+</script>
+</body>
+</html>

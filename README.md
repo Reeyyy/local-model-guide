@@ -1,0 +1,27 @@
+# Local model guide
+
+A single-file, two-page site about running language models locally.
+
+- **LocalLLaMA digest** (`#digest`): six months of r/LocalLLaMA (June-December 2026) distilled into picks by hardware and use case, practical tips, hype checks and release reception. Every claim carries an agreement level: Strong, Moderate, Single report or Vendor claim.
+- **Model rankings** (`#models`): premium, open-weight and local models scored only from independent evaluators. The page also compares local tokens per second against cloud APIs.
+
+## Scores
+
+| Category | Built from |
+|---|---|
+| Overall | Artificial Analysis Intelligence Index v5.1 (highest effort) |
+| Coding | Average of Terminal-Bench 4.1 (AA run) and LiveBench coding |
+| Knowledge | Average of HLE-Diamond and AA-Omniscience accuracy |
+| Agentic | Average of AutomationBench-AA and LiveBench long-agentic |
+| Honesty | AA-Omniscience non-hallucination rate |
+| Security | Veracode Fall 2026 secure-code pass rate |
+
+These benchmarks were left out on purpose because they are stale, saturated or rated flawed: SWE-bench Verified, SWE-Bench Pro, ARC-AGI-3, Aider Polyglot, BFCL, tau-bench and Cybench. Vendor launch charts are never used.
+
+## Data
+
+The site is a snapshot gathered on 18 December 2026. All data lives in the arrays at the bottom of `index.html` (`HW`, `USES`, `TIPS`, `M`, `SPEED` and others). To refresh it, edit those arrays.
+
+## Run
+
+Open `index.html` in a browser. There is no build step.
