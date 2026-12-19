@@ -14,13 +14,13 @@ A single-file, two-page site about running language models locally.
 | Knowledge | Average of HLE-Diamond and AA-Omniscience accuracy |
 | Agentic | Average of AutomationBench-AA and LiveBench long-agentic |
 | Honesty | AA-Omniscience non-hallucination rate |
-| Security | Veracode Fall 2026 secure-code pass rate |
+| Security | Artificial Analysis Cyber Index v1, run by AA itself (defensive security tasks; refusals count as zero) |
 
-These benchmarks were left out on purpose because they are stale, saturated or rated flawed: SWE-bench Verified, SWE-Bench Pro, ARC-AGI-3, Aider Polyglot, BFCL, tau-bench and Cybench. Vendor launch charts are never used.
+These benchmarks were left out on purpose because they are stale, saturated or rated flawed: SWE-bench Verified, SWE-Bench Pro, ARC-AGI-3, Aider Polyglot, BFCL, tau-bench and Cybench. Vendor launch charts are never used. Veracode's Fall 2026 secure-code study was the Security score until the December 2026 refresh, which switched to the Cyber Index that Artificial Analysis runs and publishes itself; Veracode results now appear only in row notes.
 
 ## Data
 
-The site is a snapshot gathered on 18 December 2026. All data lives in the arrays at the bottom of `index.html` (`HW`, `USES`, `TIPS`, `M`, `SPEED` and others). To refresh it, edit those arrays.
+The site is a snapshot gathered on 19 December 2026. All data lives in the arrays at the bottom of `index.html` (`HW`, `USES`, `TIPS`, `M`, `SPEED` and others). To refresh it, edit those arrays.
 
 ## Run
 

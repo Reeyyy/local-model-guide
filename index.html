@@ -228,7 +228,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
     <div><b>Knowledge</b>Average of HLE-Diamond (expert questions, audited by Epoch) and AA-Omniscience accuracy.</div>
     <div><b>Agentic</b>Average of AutomationBench-AA and LiveBench long-agentic tasks.</div>
     <div><b>Honesty</b>AA-Omniscience non-hallucination rate: how often the model admits it doesn't know instead of making something up.</div>
-    <div><b>Security</b>Veracode Fall 2026 secure-code pass rate. No independent board covers the newest models yet, so vendor security claims appear only in a row's details, marked Vendor.</div>
+    <div><b>Security</b>Artificial Analysis Cyber Index v1, run by AA itself: the average of CWE-Bench-AA, DeepsecBench-AA and CyberGym-E2E-AA, all defensive security tasks. Refusals count as zero. Vendor security claims appear only in a row's details, marked Vendor.</div>
   </div>
 </div></section>
 
@@ -249,7 +249,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 </div></section>
 </main>
 
-<footer class="band"><div class="wrap">Data gathered 18 December 2026 from Artificial Analysis, Epoch AI, LiveBench, Arena, Veracode, Vectara, EQ-Bench, llama.cpp benchmark threads, Hugging Face, GitHub, Hacker News and hands-on testers. Reddit was not used. Snapshot, not live: models change monthly.</div></footer>
+<footer class="band"><div class="wrap">Data gathered 19 December 2026 from Artificial Analysis, Epoch AI, LiveBench, Arena, Veracode, Vectara, EQ-Bench, llama.cpp benchmark threads, Hugging Face, GitHub, Hacker News and hands-on testers. Reddit was not used. Snapshot, not live: models change monthly.</div></footer>
 
 <script>
 {
@@ -284,15 +284,15 @@ const HW=[
   ['gpt-oss-120b','MXFP4, llama.cpp','196','RTX PRO 6000. Older but fast and well understood.','m']],
   tip:'For two or more GPUs and several users, vLLM is faster. For one user, llama.cpp with drafting has largely caught up.'},
  {id:'mac',n:'Mac 32-64GB',p:[
-  ['Qwen4-35B-A3B','4-bit, oMLX','100-103','M5 Pro 64GB.','o'],
+  ['Qwen4-35B-A3B','4-bit, oMLX','95-103','M5 Pro 48-64GB, several community runs.','m'],
   ['Qwen4-35B-A3B','MLX via Ollama, about 24GB','63-77','M4 Pro 48GB, warm.','o'],
   ['Qwen3.8-Flash-Next','SSD expert streaming (Slotstream)','~12','M5 Pro 48GB. Runs a 125B model on a laptop, slowly.','o']],
   tip:'MLX with MTP ran Qwen3.8-27B about twice as fast as llama.cpp without it on an M5 Max, but much of that gap is MTP. Community oMLX numbers are noisy: two runs on one machine differed 2.5x.'},
- {id:'mac128',n:'Mac 128GB',p:[
+ {id:'mac128',n:'Mac 96-128GB',p:[
+  ['Mistral 5 Nano','oMLX 0.8.7, oQ4e (58.5GB)','100-105','M5 Ultra 96GB, two independent runs (127-165 with MTP). Community oMLX runs on an M5 Max 128GB show 56-72 with MTP. New on Dec 17; verdicts still mixed.','m'],
   ['Qwen3.8-27B','MLX 4-bit + MTP','47-54','M5 Max 128GB at short context (36 at 8k).','o'],
-  ['gpt-oss-120b','MLX / oMLX','75-88','M4 Max at 1k context (46 at 16k); M5 Max at 4k.','m'],
-  ['Qwen3.5-122B-A10B','MLX 4-bit','55-66','M5 Max, 32k / 4k context.','o']],
-  tip:'Speed falls as context grows on every Mac. Check the context length behind a number before trusting it.'},
+  ['gpt-oss-120b','MLX / oMLX','75-88','M4 Max at 1k context (46 at 16k); M5 Max at 4k.','m']],
+  tip:'Speed falls as context grows on every Mac. Check the context length behind a number before trusting it. Mistral 5 Nano keeps a KV cache on only 8 of 40 layers, so its full 1M context fits in 96GB; llama.cpp fell from 61.5 t/s at 4k to 34.8 at 950k.'},
  {id:'mac512',n:'Mac 256-512GB',p:[
   ['DeepSeek V4.1 Flash','oMLX, about 410GB peak memory','50 / 67','M5 Ultra 512GB without / with MTP. A frontier-class open model at home.','o'],
   ['GLM-5.3-Flash','llama.cpp, 278GB','32 / 48.5','M5 Ultra 512GB without / with MTP.','o'],
@@ -317,12 +317,15 @@ const USES=[
   ['Qwen3.8-Flash-Next (96-128GB)','Scored 91.0 vs 80.5 for Qwen3.8-27B on akitaonrails\' sabotage benchmark.','o'],
   ['DeepSeek V4.1 Flash / GLM-5.3-Flash','For big-RAM servers and 512GB Macs.','o']]],
  ['General chat & assistant',[
-  ['Muse Glimmer 1.5 30B','Best AA index score under 50B (31), and very token-efficient: about 26k tokens per AA task vs 110k for Qwen3.8-27B.','m'],
+  ['Muse Glimmer 1.5 30B','Best AA index score under 50B (31), and token-efficient: about 75k output tokens per AA task vs 279k for Qwen4-35B-A3B.','m'],
   ['Qwen3.8-27B at low or medium effort','The default xhigh effort uses about 7x the tokens for little gain in small tests.','m'],
   ['Gemma 4 31B','Strong on science questions (GPQA 87%, Epoch) but weak factual recall (SimpleQA Verified 11%).','m']]],
  ['Reasoning & maths',[
   ['Gemma 4 31B','87% on GPQA Diamond in Epoch\'s own run.','o'],
   ['Qwen3.8-Flash-Next','Leads the vendor tables (GPQA 91.7).','v']]],
+ ['Security review & scanning',[
+  ['Mistral 5 Nano (96GB+)','Best AA Cyber Index of any local-sized model (64.4). Passed a CWE audit with a working patch in one hands-on test; one HN user runs it for always-on scanning.','m'],
+  ['Muse Glimmer 1.5 30B (24GB)','54.8 on the AA Cyber Index, the best that fits one 24GB card.','o']]],
  ['Creative writing (EQ-Bench v3)',[
   ['Muse Glimmer 30B','#30 of 149 models, just below Claude Sonnet 4.6.','o'],
   ['Qwen3.8-27B','#45 of 149.','o'],
@@ -341,8 +344,9 @@ const TIPS=[
  ['s','Qwen sampling settings','Thinking: temp 1.0, top_p 0.95, top_k 20, min_p 0. Non-thinking: temp 0.7, top_p 0.8, top_k 20, presence_penalty 1.5. Don\'t lower thinking temp to 0.6: one user\'s aborted answers fell from 15% to 2% after going back to 1.0.'],
  ['m','Turn Qwen3.8 reasoning effort down','In small tests, xhigh used about 7x the tokens of low for little gain, and returned empty answers on about 17% of calls (issue #216). Use medium or low.'],
  ['m','Speculative decoding is the speed story of 2026','Built-in MTP heads give about 1.3-2x. DFlash2 (llama.cpp PR #27342, merged Aug 27) adds more on code, from about 1.8x up to 4.7x depending on hardware. GGUFs made before Aug 27 need reconverting or vision breaks.'],
- ['m','llama.cpp 1.0 broke old launch scripts','Released Nov 16. --defrag-thold is gone, versions are now semver, and FP8 KV cache arrived (-ctk / -ctv f8_e4m3).'],
- ['m','Ollama\'s MTP has been buggy','On by default since 0.34, but 0.34.2 dropped Qwen3.8 from 193 to 17 tokens/s. If speed collapses, set draft_num_predict 0 or use llama.cpp.'],
+ ['m','llama.cpp 1.0 broke old launch scripts','Released Nov 13. --defrag-thold is gone, versions are now semver, and FP8 KV cache arrived (-ctk / -ctv f8_e4m3).'],
+ ['m','Measure MTP on and off before keeping it','It helps on most setups but not all: on an A100 with llama.cpp it slowed Mistral 5 Nano from 46.8 to 28 tokens/s, and on Macs llama.cpp liked 1 draft token where oMLX liked 2. Ollama turns MTP on by default (draft_num_predict 4): one Qwen3.8 slowdown report on 0.34.2 never reproduced, but on Ollama 0.40.21 an RTX 4090 ran Qwen4-35B-A3B at about 21 tokens/s with it on and 138-146 with it off.'],
+ ['m','Avoid 2-bit Mistral 5 Nano builds','Three independent testers found IQ2 quants broken (MMLU-Pro 21% vs 82% at MXFP4, looping in agent tasks). Use native MXFP4 or Unsloth UD-Q4_K_XL, and a llama.cpp build from Dec 17 or later.'],
  ['m','Q4_K_M is close to Q8','Qwen3.8-27B wikitext perplexity: 6.70 at Q4_K_M, 6.65 at Q8_0, 6.65 at BF16.'],
  ['m','Linux beats Windows','Single-user tests put Linux 5-20% ahead for llama.cpp.'],
  ['o','Fix the Qwen chat templates','The official templates crash on tool arguments sent as JSON strings and on mid-dialogue system messages, and default to xhigh effort. froggeric/Qwen-Fixed-Chat-Templates on Hugging Face fixes them.'],
@@ -353,12 +357,14 @@ const TIPS=[
 ];
 
 const HYPE=[
- ['"Qwen3.8-27B is Opus-level"','Qwen\'s own card claims wins over Opus 4.6 on SWE-bench Pro (61.7 vs 53.4) and LiveCodeBench, and losses on Terminal-Bench, GPQA and HLE. Independently, Artificial Analysis gives it 20 on its v5.0.2 index, far below frontier models. Best local model, not a frontier replacement.','m'],
+ ['"Qwen3.8-27B is Opus-level"','Qwen\'s own card claims wins over Opus 4.6 on SWE-bench Pro (61.7 vs 53.4) and LiveCodeBench, and losses on Terminal-Bench, GPQA and HLE. Independently, Artificial Analysis gives it 20 on its v5.0.2 index, far below frontier models, and 5.6 on its own Terminal-Bench 4.1 run against 59.1 for Opus 5.5. Best local model, not a frontier replacement.','m'],
  ['Muse Glimmer\'s launch charts','Meta compared it with Qwen3.6-27B two days before Qwen3.8 shipped, and Qwen still led on 4 of 7 tests. Glimmer won MCP Atlas (75.5 vs 62.5).','m'],
  ['"Open weights" that nobody can run','Kimi K3 is 2.8T parameters. Even community GGUFs are about 500GB+, beyond a 512GB Mac Studio, which prompted "open weights aren\'t local anymore" commentary.','m'],
  ['Inkling 2 Mini launch','Early Unsloth GGUFs produced gibberish (perplexity 28.4, then 2.91 after llama.cpp PR #32704). Overthinking reports are split: one tester burned 19,200 tokens without finishing; others saw none.','m'],
  ['Qwen4-35B-A3B "new champion"','Wins akitaonrails\' 18-task benchmark, but it is the wordiest model in its class (about 279k output tokens per AA task at xhigh). Hacker News opinions are split.','m'],
- ['Mistral 5 Nano\'s launch score','Mistral\'s card claims 35.7 on the AA index; Artificial Analysis\'s own page shows 33.','m']
+ ['Mistral 5 Nano\'s launch score','Mistral\'s card quotes 35.7 on AA\'s older v5.0.2 index; on the current v5.1, Artificial Analysis shows 33. Its 64.4 Cyber Index claim did hold up on AA\'s own leaderboard.','m'],
+ ['"A 95B model at 108 t/s on one 3090"','A Show HN for chonk.cpp, a patched llama.cpp fork. The figure is the author\'s own best case at 4k context; it fell to 79 at 32k, and commenters saw about 60-70.','m'],
+ ['Muse Glimmer 1.5\'s launch score','Meta quotes 34 on the AA index; Artificial Analysis\'s own page shows 31, still the best under 50B. Meta\'s 56 tokens/s on an M5 Max held up in community runs only with speculative decoding; plain MLX gave about 30.','m']
 ];
 
 const REL=[
@@ -371,65 +377,68 @@ const REL=[
  ['Aug 14','Qwen3.8-27B (dense, Apache 2.0, vision)','Reviewers called it a substantial agentic-coding jump over 3.6.'],
  ['Aug 26','GLM-5.3-Flash (321B / 18B, MIT), Qwen3.8-Flash-Next (125B / 6B + 51B n-gram table)','Flash-Next\'s table can live on NVMe; about 54.5GB of the 4-bit build must stay resident.'],
  ['Oct 29','Mistral Large 4 weights (1T / 52B active)','Datacenter only.'],
- ['Nov 2-5','Kimi K3.1 Pro (2.78T), Inkling 2 Small (594B, Apache 2.0)','Strong but datacenter class.'],
+ ['Nov 2-12','Kimi K3.1 Pro (2.78T), Inkling 2 Small (594B, Apache 2.0), Ripple-65B Preview (dense, Apache 2.0)','Kimi and Inkling are datacenter class; Inkling launched hosted on Nov 5 with weights on Nov 12. Ripple-65B ran about 7 t/s on a 64GB M5 Pro Mac mini (MLX 4-bit), and stock llama.cpp and Ollama can\'t load it.'],
  ['Nov 17-20','Tencent Hy4 Flash (220B / 12B, 1M context), Inkling 2 Mini (26.4B / 3.4B, Apache 2.0), Nemotron 3.5 Bolt edge models','Inkling 2 Mini is the local-sized one; see the hype check.'],
  ['Nov 23-24','Baidu ERNIE 5.5 Flash preview (about 300B, Apache 2.0), Ternary-Bonsai-2.5-27B (about 5.9GB)','ERNIE was reported at about 46-90 tokens/s on a 256GB M5 Ultra by one tester.'],
  ['Dec 3','Qwen4-35B-A3B (Apache 2.0), MiniCPM5-15B-A2.5B (Apache 2.0)','Qwen4 is the most-liked new model on Hugging Face (10.5k likes by Dec 18); its Hacker News thread drew 1,040 points with split opinions.'],
- ['Dec 10-14','Muse Glimmer 1.5 30B (Apache 2.0), DeepSeek V4.1-Flash-1214 (MIT)','Glimmer 1.5 is the best AA score under 50B (31).'],
- ['Dec 17','Mistral 5 Nano (95.2B / 6.7B) and Mistral 5 Flash (422B / 24B), preview','Modified-MIT licence; big model hosts and firms over $1B revenue need a deal.']
+ ['Dec 14','DeepSeek V4.1-Flash-1214 (MIT)','A refresh of V4.1 Flash; 37.7 on the AA index.'],
+ ['Dec 17','Mistral 5 Nano (95.2B / 6.7B) and Mistral 5 Flash (422B / 24B), preview','Top two AA Cyber Index scores of any model (64.4 and 65.0). The Hacker News thread drew 1,646 points: praise for tool calling, split coding verdicts, and complaints about the modified-MIT licence, which requires a deal for big model hosts and firms over $1B revenue. llama.cpp added support the same day.'],
+ ['Dec 17','Matilda Quokka 1 40B (Maincode, Apache 2.0)','Built from layers of two Qwen 27B models. Only the lab\'s own benchmarks so far, and it needs Maincode\'s patched llama.cpp.'],
+ ['Dec 18','Muse Glimmer 1.5 30B (Apache 2.0)','The best AA score under 50B (31; Meta quotes 34). llama.cpp added its vision support on Dec 19. First community Mac runs: about 30 tokens/s plain on an M5 Max, 54-61 with speculative decoding.']
 ];
 
 const TOOLS=[
- ['Engines',[['llama.cpp','The default. Now on semver (1.x); MTP, DFlash and DFlash2 are all merged.'],['ik_llama.cpp','State-of-the-art quants; MTP landed here months before mainline.'],['vLLM','For NVFP4, multi-GPU and serving several users.'],['oMLX / MLX','The fastest path on Mac, plus a community benchmark database at omlx.ai.']]],
+ ['Engines',[['llama.cpp','The default. Stable releases use semver (1.x) while daily builds keep bNNNN tags; MTP, DFlash and DFlash2 are all merged.'],['ik_llama.cpp','State-of-the-art quants; MTP landed here months before mainline.'],['vLLM','For NVFP4, multi-GPU and serving several users.'],['oMLX / MLX','The fastest path on Mac, plus a community benchmark database at omlx.ai.']]],
  ['Models & quants',[['Unsloth','Dynamic GGUFs and per-model guides. Occasional launch glitches (Inkling, Qwen4 MTP).'],['ByteShape','Quants with task-based evaluation.'],['froggeric/Qwen-Fixed-Chat-Templates','Hugging Face repo that fixes Qwen template bugs.'],['Heretic (p-e-w)','Automatic abliteration, if you need uncensored.']]],
  ['Front ends & hardware',[['LM Studio, Open WebUI','The usual chat front ends; SillyTavern for roleplay.'],['llama-swap','Hot-swaps models behind one endpoint.'],['Halogen (peonist-ai)','Strix Halo engine for Flash-Next, well ahead of mainline llama.cpp there.'],['club-3090','A GitHub repo of measured recipes for 1-2 RTX 3090s.']]]
 ];
 
 /* ---------- MODELS DATA ---------- */
-/* ii overall, tb TerminalBench4.1, lc LiveBench coding, hd HLE-Diamond, oa Omni accuracy, nh Omni non-halluc, ab AutomationBench, la LiveBench long_agentic, ve Veracode */
+/* ii overall, tb TerminalBench4.1, lc LiveBench coding, hd HLE-Diamond, oa Omni accuracy, nh Omni non-halluc, ab AutomationBench, la LiveBench long_agentic, ve AA Cyber Index */
 const M=[
- {n:'Claude Fable 5.2',mk:'Anthropic',t:'p',d:'Nov 2026',ii:61.6,tb:61.6,lc:79.2,hd:80.2,oa:79.1,nh:40.7,ab:81.3,la:82.9,pi:8,po:40,sp:108,tt:'259 s at Max, 29 s at High',x:['#1 on SEAL SWE Atlas, FrontierSWE and Arena Agent Index','Best factual recall (SimpleQA Verified 94.0)']},
+ {n:'Claude Fable 5.2',mk:'Anthropic',t:'p',d:'Nov 2026',ii:61.6,tb:61.6,lc:79.2,hd:80.2,oa:79.1,nh:40.7,ab:81.3,la:82.9,pi:8,po:40,sp:108,tt:'259 s at Max, 23 s at High',x:['#1 on SEAL SWE Atlas, FrontierSWE and Arena Agent Index','Best factual recall (SimpleQA Verified 94.0)','LiveBench scores are its xhigh run, which beat its max run','Not yet on the AA Cyber Index']},
  {n:'GPT-6.3 Astra',mk:'OpenAI',t:'p',d:'Dec 2026',ii:61.5,tb:66.2,lc:88.6,hd:73.9,oa:65.4,nh:36.0,ab:82.4,la:74.4,pi:8,po:40,sp:56,tt:'152 s at Max, 14 s at High',x:['#1 on Arena text (1550) and WebDev (1942)','#1 on Epoch Capabilities Index (174.7)','Lowest honesty score of the frontier group']},
  {n:'Gemini 4 Neon',mk:'Google',t:'p',d:'Nov 2026',ii:59.1,tb:65.2,lc:79.0,hd:71.3,oa:60.5,nh:85.6,ab:89.3,la:82.6,pi:3,po:15,sp:124,tt:'53 s at xhigh',x:['#1 LiveBench overall and AutomationBench','Strong honesty for its intelligence level']},
- {n:'Gemini 4 Carbon',mk:'Google',t:'p',d:'Nov 2026',ii:55,tb:66.2,lc:83.3,hd:69.1,oa:58.3,nh:88.6,ab:77.5,la:71.8,pi:4,po:20,sp:83,tt:'65 s',x:['Best non-hallucination rate among frontier models','#1 APEX-Agents (84.2)']},
- {n:'Claude Opus 5.5',mk:'Anthropic',t:'p',d:'Sep 2026',ii:55.1,tb:59.1,lc:79.3,hd:67.9,oa:65.5,nh:49.7,ab:64.7,la:72.8,ve:73,pi:4,po:20,sp:116,tt:'356 s at Max, 33 s at High',x:['Joint best on Veracode secure code (73%)','Lowest risk on SEAL Fortress safety board','Highest GDPval-AA (1866)']},
- {n:'Gemini Helium',mk:'Google',t:'p',d:'Dec 2026',ii:54.8,tb:61.6,lc:73.8,hd:64.7,oa:55.9,nh:81.9,ab:85.2,la:72.0,pi:1.5,po:7.5,sp:262,tt:'25 s at xhigh, 2.7 s at Low',x:['Released Dec 18','Best intelligence per dollar among frontier models']},
- {n:'GPT-6.2 Sol',mk:'OpenAI',t:'p',d:'Nov 2026',ii:53.8,tb:60.1,lc:77.8,hd:64.0,oa:61.6,nh:44.6,ab:68.9,la:63.6,pi:2,po:10,sp:63,tt:'118 s at Max, 1.8 s at Low',x:['Older GPT-6 Sol scored 73% on Veracode']},
- {n:'Claude Sonnet 5.5',mk:'Anthropic',t:'p',d:'Sep 2026',ii:52.0,tb:65.2,lc:68.7,hd:53.3,oa:51.5,nh:56.7,ab:69.3,la:62.5,ve:72,pi:2,po:10,sp:149,tt:'262 s at Max, 10 s at High',x:['Strong terminal-agent score for the price']},
+ {n:'Gemini 4 Carbon',mk:'Google',t:'p',d:'Nov 2026',ii:55,tb:66.2,lc:83.3,hd:69.1,oa:58.3,nh:88.6,ab:77.5,la:71.8,pi:4,po:20,sp:87,tt:'65 s',x:['Best non-hallucination rate among frontier models','#1 APEX-Agents (84.2)']},
+ {n:'Claude Opus 5.5',mk:'Anthropic',t:'p',d:'Sep 2026',ii:55.1,tb:59.1,lc:79.3,hd:67.9,oa:65.5,nh:49.7,ab:64.7,la:72.8,ve:28.7,pi:4,po:20,sp:116,tt:'361 s at Max, 25 s at High',x:['Low AA Cyber Index (28.7) mostly because it refused 36% of tasks, which count as zero','Joint best on Veracode Fall 2026 secure code (73%)','Lowest risk on SEAL Fortress safety board','Highest GDPval-AA (1866)']},
+ {n:'Gemini Helium',mk:'Google',t:'p',d:'Dec 2026',ii:54.8,tb:61.6,lc:73.8,hd:64.7,oa:55.9,nh:81.9,ab:85.2,la:72.0,pi:1.5,po:7.5,sp:262,tt:'25 s at xhigh, 2.7 s at Low',x:['Released Dec 18','Closed weights: no local or self-hosted option']},
+ {n:'GPT-6.2 Sol',mk:'OpenAI',t:'p',d:'Nov 2026',ii:53.8,tb:60.1,lc:77.8,hd:64.0,oa:61.6,nh:44.6,ab:68.9,la:63.6,ve:37.7,pi:2,po:10,sp:63,tt:'107 s at Max, 1.8 s at Low',x:['AA Cyber Index held down by refusals (38% of tasks)','Older GPT-6 Sol scored 73% on Veracode']},
+ {n:'Claude Sonnet 5.5',mk:'Anthropic',t:'p',d:'Sep 2026',ii:52.0,tb:65.2,lc:68.7,hd:53.3,oa:51.5,nh:56.7,ab:69.3,la:62.5,pi:2,po:10,sp:149,tt:'262 s at Max, 9 s at High',x:['Strong terminal-agent score for the price','72% on Veracode Fall 2026 secure code; not yet on the AA Cyber Index']},
  {n:'MiniMax-M4',mk:'MiniMax',t:'p',d:'Dec 2026',ii:42.7,tb:56.1,lc:60.2,hd:43.7,oa:41.0,nh:58.4,ab:71.4,la:50.9,pi:0.8,po:3.1,sp:82,tt:'120 s',x:['Weights not released (2.7T / 66B active)']},
  {n:'Muse Wonder',mk:'Meta',t:'p',d:'Oct 2026',ii:39.9,tb:53.5,lc:56.9,hd:39.0,oa:38.0,nh:79.1,ab:56.0,la:46.2,pi:4,po:20,sp:126,tt:'22 s',x:['#1 SEAL HiL-Bench','#5 on Arena text']},
+ {n:'Muse Ember 1.1',mk:'Meta',t:'p',d:'Dec 2026',ii:37.1,tb:54.0,lc:56.8,hd:29.0,oa:25.0,nh:75.8,ab:61.4,la:40.1,pi:0.07,po:0.35,sp:244,tt:'14 s',x:['Released Dec 8, closed weights','Cheapest model here per output token, and fast']},
  {n:'Qwen4 Max',mk:'Alibaba',t:'p',d:'Nov 2026',ii:39.2,tb:47.5,lc:47.1,hd:44.9,oa:43.7,nh:71.6,ab:73.6,la:46.6,pi:1.5,po:4.5,sp:86,tt:'75 s',x:['API only']},
  {n:'GLM-5.4',mk:'Z.ai',t:'p',d:'Dec 2026',ii:37.2,tb:46.5,lc:60.4,hd:36.9,oa:26.0,nh:88.1,ab:57.6,la:41.3,pi:1.4,po:4.4,sp:92,tt:'35 s',x:['API only so far','Refuses rather than guesses: high honesty, low recall']},
  {n:'Claude Haiku 5.5',mk:'Anthropic',t:'p',d:'Oct 2026',ii:34.1,tb:33.3,lc:68.8,hd:29.6,oa:34.7,nh:65.8,ab:45.9,la:47.9,pi:0.1,po:0.5,sp:259,tt:'178 s at Max',x:['Cheapest premium model here']},
- {n:'Grok 4.7',mk:'xAI',t:'p',d:'Sep 2026',ii:34.0,tb:24.2,lc:50.3,hd:23.2,oa:42.7,nh:80.0,ab:68.7,la:45.3,ve:69,pi:2,po:6,sp:95,tt:'53 s',x:['500k context']},
+ {n:'Grok 4.7',mk:'xAI',t:'p',d:'Sep 2026',ii:34.0,tb:24.2,lc:50.3,hd:23.2,oa:42.7,nh:80.0,ab:68.7,la:45.3,ve:56.4,pi:2,po:6,sp:95,tt:'42 s',x:['500k context','69% on Veracode Fall 2026 secure code']},
 
- {n:'Kimi K3.1 Pro',mk:'Moonshot',t:'o',d:'Oct 2026',ii:43.1,tb:68.2,lc:51.0,hd:37.3,oa:48.9,nh:62.7,ab:73.2,la:38.7,pi:2,po:10,sp:35,fx:'400 (Systalyze)',tt:'154 s',pa:'2.8T / 104B active',lic:'Kimi licence (restricted commercial)',x:['Its Terminal-Bench 68.2 is the highest of any model and looks anomalous','#2 on EQ-Bench Creative Writing','Far too large to run locally']},
- {n:'DeepSeek V4.1 Flash',mk:'DeepSeek',t:'o',d:'Dec 2026',ii:37.7,tb:53.0,lc:67.3,hd:33.1,oa:38.8,nh:35.8,ab:75.8,la:45.8,pi:0.3,po:1.2,sp:233,tt:'26 s',pa:'552B / 16B active (Hugging Face lists 763B with extra tensors)',lic:'MIT',lh:50,lw:'M5 Ultra 512GB',loc:[['M5 Ultra 512GB','oMLX, about 410GB peak memory','50 (67 with MTP)','o'],['RTX 3090 + 64GB RAM','experts offloaded','~12','o'],['RTX 5090 + system RAM','experts offloaded','~27','o']],x:['Lowest Vectara hallucination rate measured (4.2%), but low Omniscience honesty','Fast hosted tiers exist (Fireworks, Baseten), but their exact speeds could not be confirmed']},
- {n:'Mistral 5 Flash (preview)',mk:'Mistral + NVIDIA',t:'o',d:'Dec 2026',ii:36.7,tb:44.4,lc:66.3,hd:32.7,oa:36.7,nh:54.9,ab:79.3,la:46.3,pi:0.21,po:0.6,sp:229,tt:'34 s',pa:'422B / 24B active',lic:'Mistral Ecosystem Open-Weight 5 (modified MIT)',x:['<span class="b v">Vendor</span> Cyber Index 65.0, preliminary']},
- {n:'Amazon Ergo',mk:'Amazon',t:'o',d:'Nov 2026',ii:34.8,tb:49.0,lc:65.6,hd:20.5,oa:34.0,nh:77.4,ab:70.1,la:43.9,pi:1,po:3,sp:331,tt:'17 s',pa:'About 1.1T',lic:'Amazon Ergo open-weight licence (restricted)',x:['#8 on EQ-Bench Creative Writing']},
- {n:'Tencent Hy4',mk:'Tencent',t:'o',d:'Nov 2026',ii:32.2,tb:37.9,hd:32.7,oa:50.0,nh:10.9,ab:69.0,pi:0.83,po:2.5,sp:96,tt:'63 s',pa:'774B',lic:'Tencent Hy licence',x:['Very hallucination-prone: answers almost everything, right or not']},
- {n:'Inkling 2 Small',mk:'Thinking Machines',t:'o',d:'Nov 2026',ii:27.8,tb:13.6,lc:69.8,hd:28.7,oa:33.8,nh:73.3,ab:42.5,la:28.8,pi:0.3,po:1,sp:139,tt:'34 s',pa:'594B',lic:'Apache 2.0',x:[]},
- {n:'Muse Spark Open',mk:'Meta',t:'o',d:'Oct 2026',tb:8.1,hd:26.3,oa:42.0,nh:72.0,ab:41.3,pi:1.25,po:4.25,sp:167,tt:'11 s',pa:'816B / 42B active',lic:'Muse model licence',x:['<span class="b v">Vendor</span> Apple showed it at 36.7 t/s across four M5 Ultras']},
- {n:'Mistral Large 4',mk:'Mistral',t:'o',d:'Oct 2026',ii:24,tb:24.7,oa:26.0,nh:71.8,pi:0.7,po:2.1,sp:103,pa:'1T / 52B active',lic:'Mistral open-weight licence',x:['Index at High effort']},
+ {n:'Kimi K3.1 Pro',mk:'Moonshot',t:'o',d:'Oct 2026',ii:43.1,tb:68.2,lc:51.0,hd:37.3,oa:48.9,nh:62.7,ab:73.2,la:38.7,ve:64.1,pi:2,po:10,sp:35,fx:'395 (Systalyze)',tt:'154 s',pa:'2.8T / 104B active',lic:'Kimi licence (restricted commercial)',x:['Its Terminal-Bench 68.2 is the highest of any model and looks anomalous','#2 on EQ-Bench Creative Writing','Far too large to run locally']},
+ {n:'DeepSeek V4.1 Flash',mk:'DeepSeek',t:'o',d:'Dec 2026',ii:37.7,tb:53.0,lc:67.3,hd:33.1,oa:38.8,nh:35.8,ab:75.8,la:45.8,pi:0.3,po:1.2,sp:233,fx:'893 (Fireworks ULTRAFAST)',tt:'26 s',pa:'552B / 16B active (Hugging Face lists 763B with extra tensors)',lic:'MIT',lh:50,lw:'M5 Ultra 512GB',loc:[['M5 Ultra 512GB','oMLX, about 410GB peak memory','50 (67 with MTP)','o'],['RTX 3090 + 64GB RAM','experts offloaded','~12','o'],['RTX 5090 + system RAM','experts offloaded','~27','o'],['M5 Max 128GB','oMLX 2-bit + MTP, 4k','15','o']],x:['Lowest Vectara hallucination rate measured (4.2%, on an earlier checkpoint), but low Omniscience honesty','Not yet on the AA Cyber Index; the older 1017 checkpoint scored 56.8','Baseten FAST runs it at 756 tokens/s']},
+ {n:'Mistral 5 Flash (preview)',mk:'Mistral + NVIDIA',t:'o',d:'Dec 2026',ii:36.7,tb:44.4,lc:66.3,hd:32.7,oa:36.7,nh:54.9,ab:79.3,la:46.3,ve:65.0,pi:0.21,po:0.6,sp:221,tt:'37 s',pa:'422B / 24B active',lic:'Mistral Ecosystem Open-Weight 5 (modified MIT)',x:['Top AA Cyber Index of any model scored (65.0), matching Mistral\'s preliminary claim','Card quotes 40.4 on AA\'s older v5.0.2 index; v5.1 gives 36.7','No independent local speed test yet']},
+ {n:'Amazon Ergo',mk:'Amazon',t:'o',d:'Nov 2026',ii:34.8,tb:49.0,lc:65.6,hd:20.5,oa:34.0,nh:77.4,ab:70.1,la:43.9,pi:1,po:3,sp:331,tt:'16 s',pa:'About 1.1T',lic:'Amazon Ergo open-weight licence (restricted)',x:['#8 on EQ-Bench Creative Writing']},
+ {n:'Tencent Hy4',mk:'Tencent',t:'o',d:'Nov 2026',ii:32.2,tb:37.9,hd:32.7,oa:50.0,nh:10.9,ab:69.0,ve:58.0,pi:0.83,po:2.5,sp:96,tt:'63 s',pa:'774B',lic:'Tencent Hy licence',x:['Very hallucination-prone: answers almost everything, right or not']},
+ {n:'Inkling 2 Small',mk:'Thinking Machines',t:'o',d:'Nov 2026',ii:27.8,tb:13.6,lc:69.8,hd:28.7,oa:33.8,nh:73.3,ab:42.5,la:28.8,pi:0.3,po:1,sp:133,tt:'34 s',pa:'594B',lic:'Apache 2.0',x:[]},
+ {n:'Muse Spark Open',mk:'Meta',t:'o',d:'Oct 2026',tb:8.1,hd:26.3,oa:42.0,nh:72.0,ab:41.3,pi:1.25,po:4.25,sp:174,tt:'9 s',pa:'816B / 42B active',lic:'Muse model licence',x:['<span class="b v">Vendor</span> Apple showed it at 36.7 t/s across four M5 Ultras']},
+ {n:'Mistral Large 4',mk:'Mistral',t:'o',d:'Oct 2026',ii:24,tb:24.7,lc:56.0,hd:17.3,oa:26.0,nh:71.8,ab:58.8,la:24.7,ve:50.9,pi:0.7,po:2.1,sp:106,tt:'31 s',pa:'1T / 52B active',lic:'Mistral open-weight licence',x:['Index at High effort']},
 
- {n:'Muse Glimmer 1.5 30B',mk:'Meta',t:'l',d:'Dec 2026',ii:31.0,tb:34.8,hd:24.7,oa:20.9,nh:66.1,ab:54.7,pa:'30B dense, vision',lic:'Apache 2.0',fit:'24GB (UD-Q4_K_XL 15.7GB + vision file)',x:['Highest AA index score under 50B parameters','<span class="b v">Vendor</span> Meta\'s own speeds: up to 272 t/s on an RTX 5090, about 50-56 on an M5 Max. No independent measurements yet','Very token-efficient: about 26k tokens per AA task','#30 of 149 on EQ-Bench Creative Writing (original Glimmer)']},
- {n:'Mistral 5 Nano',mk:'Mistral',t:'l',d:'Dec 2026',ii:33.3,tb:32.8,lc:61.5,hd:24.6,oa:19.7,nh:82.4,ab:75.2,la:39.5,pi:0.105,po:0.3,sp:361,tt:'20 s',pa:'95.2B / 6.7B active',lic:'Mistral Ecosystem Open-Weight 5 (modified MIT)',fit:'About 63GB (native MXFP4 weights)',x:['Released Dec 17: no local speeds or community verdict yet','AA index 33 (Mistral\'s card claims 35.7)','<span class="b v">Vendor</span> Defensive security: 64.4 on the Artificial Analysis Cyber Index, ahead of GLM-5.3-Flash (49.9) and level with Kimi K3.1 Pro (64). Preliminary, from Mistral\'s model card, not yet independently confirmed','<span class="b v">Vendor</span> Refuses 97.7-100% of malicious cyber requests (StrongREJECT, JailbreakBench, AgentHarm cyber subsets)']},
- {n:'GLM-5.3-Flash',mk:'Z.ai',t:'l',d:'Aug 2026',ii:25.9,tb:32.8,lc:63.4,hd:18.2,oa:28.2,nh:61.7,ab:54.0,la:20.7,pi:0.15,po:0.5,sp:62,tt:'86 s',pa:'321B / 18B active',lic:'MIT',fit:'128GB at low-bit quants (EXL3)',lh:28,lw:'Strix Halo 128GB',loc:[['Strix Halo 128GB','EXL3, or patched llama.cpp + MTP','26-30','m'],['M5 Ultra 512GB','llama.cpp, 278GB','32 (48.5 with MTP)','o']],x:[]},
- {n:'Qwen4-35B-A3B',mk:'Alibaba',t:'l',d:'Dec 2026',ii:23.9,tb:21.2,lc:53.1,hd:11.1,oa:18.9,nh:79.6,ab:49.1,la:24.7,pi:0.06,po:0.36,sp:101,fx:'321 (Makora)',tt:'45 s',pa:'35B / 3B active + 20B n-gram table + MTP head',lic:'Apache 2.0',fit:'12GB+ with offload, 24GB whole',lh:220,lw:'RTX 5090 + MTP',loc:[['RTX 3060 12GB','UD-Q4_K_M, -ncmoe 24','33.7','o'],['RTX 3090','UD-Q4_K_M, llama.cpp','127 (178 with MTP)','m'],['RTX 5090','UD-IQ4_NL + MTP, llama.cpp','198-239','o'],['M4 Pro 48GB','MLX via Ollama','63-77','o'],['M5 Pro 64GB','oMLX 4-bit','100-103','o'],['Strix Halo 128GB','UD-IQ4_NL, ROCm / Vulkan','45 (63-78 with MTP)','o']],x:['Very wordy: about 279k output tokens per AA task at xhigh','A single consumer GPU outruns the official cloud API']},
- {n:'Qwen3.8-Flash-Next',mk:'Alibaba',t:'l',d:'Aug 2026',tb:24.2,hd:16.3,oa:23.5,nh:53.2,ab:54.8,pi:0.15,po:0.47,sp:92,tt:'61 s',pa:'125B / 6B active + 51B n-gram table',lic:'Qwen Community Licence 1.0',fit:'96-128GB (about 112GB at 4-bit), or SSD streaming',lh:227,lw:'RTX 5090 (Basalt)',loc:[['M5 Pro 48GB','Slotstream SSD expert streaming','~12','o'],['Strix Halo 128GB','Halogen engine','61 (93 on JSON)','o'],['RTX PRO 6000 96GB','NVFP4, vLLM','81-88 (120-173 with MTP)','o'],['RTX 5090','IQ3_S, Basalt engine','223-231','o']],x:['No AA index at max effort; scores at High']},
- {n:'Inkling 2 Mini',mk:'Thinking Machines',t:'l',d:'Nov 2026',ii:19.0,tb:5.6,lc:46.4,hd:15.2,oa:20.5,nh:63.4,ab:38.3,la:18.9,pi:0.15,po:0.5,sp:93,tt:'68 s',pa:'26.4B / 3.4B active (looped)',lic:'Apache 2.0',fit:'32GB',lh:298,lw:'RTX 5090',loc:[['RTX 5090','NVFP4, Basalt engine','250-346','o'],['Strix Halo 128GB','Strata engine, HIP','14-25','o'],['M4 Pro 36GB','MLX via Ollama, thinking off','~27','o']],x:['Unsloth GGUFs need llama.cpp with PR #32704','Overthinking reports are mixed']},
- {n:'Qwen3.8-27B',mk:'Alibaba',t:'l',d:'Aug 2026',pa:'27B dense, vision',lic:'Apache 2.0',fit:'16GB tight, 24GB comfortable',lh:109,lw:'RTX 4090 + MTP',loc:[['RTX 5060 Ti 16GB','Q4, q4_0 KV, 32k','26 (60 with MTP)','o'],['RTX 4090','UD-Q4_K_XL, 8k context','47 (109 with MTP)','m'],['RTX 5090','Q6_K, 128k','62 (130 with MTP)','o'],['2x RTX 3090','INT4, vLLM + DFlash2','123 prose / 220 code','m'],['RX 7900 XTX','Q4, 131k','29-41 (44-85 with MTP)','o'],['M5 Max 128GB','MLX 4-bit + MTP','47-54','o']],x:['The most recommended local model, but only partly scored: AA gave it 20 on its v5.0.2 index and has not run it on v5.1','<span class="b v">Vendor</span> Qwen claims Opus 4.6 parity on some coding tests']},
- {n:'Gemma 4 31B',mk:'Google',t:'l',d:'Apr 2026',hd:7.2,oa:19.9,nh:14.5,sp:35,tt:'21 s',pa:'31B dense, vision',lic:'Apache 2.0',fit:'24GB with QAT (17.7GB)',lh:160,lw:'RTX 5090 + MTP',loc:[['2x RTX 3090','vLLM INT4 + MTP','106 prose / 140 code','o'],['RTX 5090','vLLM + MTP','160 prose / 215 code','o'],['DGX Spark','vLLM AWQ 4-bit','11-19','o']],x:['87% on GPQA Diamond (Epoch)','Vectara hallucination rate 7.4%','#92 of 149 on EQ-Bench Creative Writing']},
- {n:'Gemma 4 26B-A4B',mk:'Google',t:'l',d:'Apr 2026',hd:6.2,oa:18.4,nh:13.7,pi:0.08,po:0.3,sp:121,tt:'25 s',pa:'26B / 4B active',lic:'Apache 2.0',fit:'16GB with QAT (14.4GB)',lh:128,lw:'RTX 3090',loc:[['RTX 3090','Q4_K_XL, llama.cpp','128','o'],['2x RTX 3090','vLLM AWQ','139 (155-207 with MTP)','o'],['DGX Spark','vLLM FP8','38-40','m']],x:['q8_0 KV cache cost it more quality than Qwen in one study']},
- {n:'gpt-oss-120b',mk:'OpenAI',t:'l',d:'Aug 2025',hd:3.8,oa:21.7,nh:13.1,pi:0.15,po:0.6,sp:252,fx:'~1,700 (Cerebras)',tt:'9 s',pa:'117B / 5.1B active',lic:'Apache 2.0',fit:'About 64GB (MXFP4)',lh:196,lw:'RTX PRO 6000',loc:[['RTX 3090 + 64GB DDR4','--n-cpu-moe 21','9.6','o'],['Strix Halo 128GB','ROCm','41-52','m'],['DGX Spark','llama.cpp','46-61','m'],['M4 Max 128GB','oMLX','75 (46 at 16k)','o'],['M5 Max 128GB','MLX','88','o'],['RTX PRO 6000 96GB','llama.cpp','196-221','m']],x:['Over a year old and no longer scored by AA\'s current index','Vectara hallucination rate 14.2%']},
- {n:'gpt-oss-20b',mk:'OpenAI',t:'l',d:'Aug 2025',hd:4.8,pi:0.05,po:0.22,sp:182,fx:'about 1,000 (Groq, vendor figure)',tt:'23 s',pa:'21B MoE',lic:'Apache 2.0',fit:'16GB',lh:222,lw:'RTX 4090',loc:[['RTX 3060 12GB','MXFP4, partial offload','31','m'],['RTX 5060 Ti 16GB','MXFP4','112','m'],['RTX 3090','MXFP4','162','m'],['RTX 4090','MXFP4','222','m'],['RTX 5090','MXFP4','283','m'],['M4 Max','MXFP4','92','m'],['Strix Halo','HIP / Vulkan','47 / ~77','o']],x:['Most speeds come from llama.cpp\'s official gpt-oss guide; Strix Halo from separate tests']}
+ {n:'Muse Glimmer 1.5 30B',mk:'Meta',t:'l',d:'Dec 2026',ii:31.0,tb:34.8,hd:24.7,oa:20.9,nh:66.1,ab:54.7,ve:54.8,pa:'30B dense, vision',lic:'Apache 2.0',fit:'24GB (UD-Q4_K_XL 15.7GB + vision file)',lh:61,lw:'M5 Max + drafting',loc:[['M5 Max 128GB','MLX 4-bit, plain','29-33','o'],['M5 Max 128GB','oMLX oQ4e + speculative decoding','54-61','o'],['M5 Ultra 256GB','MLX 4-bit + speculative decoding','72 at 1k, 107-117 at 8k','o'],['M2 Ultra 192GB','oMLX oQ4e','33-36','o']],x:['Highest AA index score under 50B parameters','Meta claims 34 on the AA index; AA\'s own page shows 31','<span class="b v">Vendor</span> Meta\'s own speeds with DFlash-2: up to 272 t/s on an RTX 5090, about 56 on an M5 Max. First community Mac runs match the M5 Max figure only with speculative decoding. No independent RTX numbers yet','Token-efficient: about 75k output tokens per AA task, against 279k for Qwen4-35B-A3B','llama.cpp b13489 (Dec 19) added its vision and video support','#30 of 149 on EQ-Bench Creative Writing (original Glimmer)']},
+ {n:'Mistral 5 Nano',mk:'Mistral',t:'l',d:'Dec 2026',ii:33.3,tb:32.8,lc:61.5,hd:24.6,oa:19.7,nh:82.4,ab:75.2,la:39.5,ve:64.4,pi:0.105,po:0.3,sp:361,tt:'20 s',pa:'95.2B / 6.7B active',lic:'Mistral Ecosystem Open-Weight 5 (modified MIT)',fit:'About 63GB (native MXFP4 weights)',lh:100,lw:'M5 Ultra 96GB (oMLX)',loc:[['M5 Ultra 96GB','oMLX 0.8.7, oQ4e','100-105 (127-165 with MTP)','m'],['M5 Ultra 96GB','llama.cpp, UD-Q4_K_XL','85 (85-107 with MTP)','o'],['M5 Max 128GB','oMLX 4-bit + MTP','56-72','o'],['RTX 5090 + 64GB DDR5','MXFP4, ninfer, experts in RAM','101 (110 with MTP)','o'],['RTX 3090 + 64GB DDR5','chonk.cpp fork, MTP-2','91 at 4k, 79 at 32k','o'],['DGX Spark','MXFP4_MOE, llama.cpp branch','36','o'],['Strix Halo 128GB','MXFP4, llama.cpp Vulkan','20-25','m']],x:['Best AA Cyber Index of any local-sized model (64.4), now confirmed by AA\'s own leaderboard','Card quotes 35.7 on AA\'s older v5.0.2 index; v5.1 gives 33','Needs llama.cpp from Dec 17 (PR #35028) or oMLX 0.8.7+. Ollama and mainline vLLM do not run it yet','Avoid 2-bit builds: three testers found IQ2 quants broken. Use MXFP4 or UD-Q4_K_XL','Hacker News verdicts are mixed: good tool calling, split on coding, and licence complaints','<span class="b v">Vendor</span> Refuses 97.7-100% of malicious cyber requests (StrongREJECT, JailbreakBench, AgentHarm cyber subsets)']},
+ {n:'GLM-5.3-Flash',mk:'Z.ai',t:'l',d:'Aug 2026',ii:25.9,tb:32.8,lc:63.4,hd:18.2,oa:28.2,nh:61.7,ab:54.0,la:20.7,ve:49.9,pi:0.15,po:0.5,sp:62,fx:'966 (LithosAI, FP4)',tt:'75 s',pa:'321B / 18B active',lic:'MIT',fit:'128GB at low-bit quants (EXL3)',lh:28,lw:'Strix Halo 128GB',loc:[['Strix Halo 128GB','EXL3, or patched llama.cpp + MTP','26-30','m'],['M5 Ultra 512GB','llama.cpp, 278GB','32 (48.5 with MTP)','o'],['M5 Ultra 256GB','oMLX 4-bit + MTP, 4k','64-71','o']],x:['oMLX with MTP ran it about twice as fast as llama.cpp on M5 Ultras']},
+ {n:'Qwen4-35B-A3B',mk:'Alibaba',t:'l',d:'Dec 2026',ii:23.9,tb:21.2,lc:53.1,hd:11.1,oa:18.9,nh:79.6,ab:49.1,la:24.7,pi:0.06,po:0.36,sp:101,fx:'324 (Makora)',tt:'40 s',pa:'35B / 3B active + 20B n-gram table + MTP head',lic:'Apache 2.0',fit:'12GB+ with offload, 24GB whole',lh:220,lw:'RTX 5090 + MTP',loc:[['RTX 3060 12GB','UD-Q4_K_M, -ncmoe 24','33.7','o'],['RTX 3090','UD-Q4_K_M / UD-IQ4_XS, llama.cpp','122-127 (178 with MTP)','m'],['RTX 4090','Q4_K_M, llama.cpp, 32k','158 (178 with MTP)','o'],['DGX Spark','UD-Q4_K_XL, llama.cpp 1.1.1','54.5 (66 with MTP)','o'],['RTX 5090','UD-IQ4_NL + MTP, llama.cpp','198-239','o'],['M4 Pro 48GB','MLX via Ollama','63-77','o'],['M5 Pro 48-64GB','oMLX 4-bit','95-103','m'],['Strix Halo 128GB','UD-IQ4_NL / Q8_0, ROCm / Vulkan','41-45 (56-78 with MTP)','m']],x:['Very wordy: about 279k output tokens per AA task at xhigh','A single consumer GPU outruns the official cloud API']},
+ {n:'Qwen3.8-Flash-Next',mk:'Alibaba',t:'l',d:'Aug 2026',tb:24.2,hd:16.3,oa:23.5,nh:53.2,ab:54.8,pi:0.15,po:0.47,sp:92,tt:'55 s',pa:'125B / 6B active + 51B n-gram table',lic:'Qwen Community Licence 1.0',fit:'96-128GB (about 112GB at 4-bit), or SSD streaming',lh:227,lw:'RTX 5090 (Basalt)',loc:[['M5 Pro 48GB','Slotstream SSD expert streaming','~12','o'],['Strix Halo 128GB','Halogen engine','61 (93 on JSON)','o'],['RTX PRO 6000 96GB','NVFP4, vLLM','81-88 (120-173 with MTP)','o'],['RTX 5090','IQ3_S, Basalt engine','223-231','o']],x:['No AA index at max effort; scores at High']},
+ {n:'Inkling 2 Mini',mk:'Thinking Machines',t:'l',d:'Nov 2026',ii:19.0,tb:5.6,lc:46.4,hd:15.2,oa:20.5,nh:63.4,ab:38.3,la:18.9,pi:0.15,po:0.5,sp:80,fx:'226 (DeepInfra)',tt:'77 s',pa:'26.4B / 3.4B active (looped)',lic:'Apache 2.0',fit:'32GB',lh:298,lw:'RTX 5090',loc:[['RTX 5090','NVFP4, Basalt engine','250-346','o'],['2x RTX 3090','vLLM NVFP4 port','152 (185-245 with drafter)','o'],['Strix Halo 128GB','Strata engine, HIP','14-25','o'],['M4 Pro 36GB','MLX via Ollama, thinking off','~27','o']],x:['Unsloth GGUFs need llama.cpp with PR #32704','Overthinking reports are mixed']},
+ {n:'Qwen3.8-27B',mk:'Alibaba',t:'l',d:'Aug 2026',tb:5.6,hd:15.3,oa:17.3,nh:71.4,ve:39.5,pi:0.5,po:3,sp:68,fx:'526 (Wafer)',tt:'72 s',pa:'27B dense, vision',lic:'Apache 2.0',fit:'16GB tight, 24GB comfortable',lh:109,lw:'RTX 4090 + MTP',loc:[['RTX 5060 Ti 16GB','Q4, q4_0 KV, 32k','26 (60 with MTP)','o'],['RTX 4090','UD-Q4_K_XL, 8k context','47 (109 with MTP)','m'],['RTX 5090','Q6_K, 128k','62 (130 with MTP)','o'],['2x RTX 3090','INT4, vLLM + DFlash2','123 prose / 220 code','m'],['RX 7900 XTX','Q4, 131k','29-41 (44-85 with MTP)','o'],['M5 Max 128GB','MLX 4-bit + MTP','47-54','o'],['M5 Ultra 256GB','oMLX 4-bit + MTP, 1-4k','102-113','o'],['DGX Spark','vLLM NVFP4','12.4 (25.6 with MTP)','o']],x:['The most recommended local model, but only partly scored: AA gave it 20 on its v5.0.2 index and has no v5.1 index for it. Other AA scores are at xhigh','Only 5.6 on AA\'s Terminal-Bench 4.1 run, far below its reputation for agentic coding','<span class="b v">Vendor</span> Qwen claims Opus 4.6 parity on some coding tests']},
+ {n:'Gemma 4 31B',mk:'Google',t:'l',d:'Apr 2026',tb:0,hd:7.2,oa:19.9,nh:14.5,ab:8.8,sp:35,fx:'176 (Makora)',tt:'21 s',pa:'31B dense, vision',lic:'Apache 2.0',fit:'24GB with QAT (17.7GB)',lh:160,lw:'RTX 5090 + MTP',loc:[['2x RTX 3090','vLLM INT4 + MTP','106 prose / 140 code','o'],['RTX 5090','vLLM + MTP','160 prose / 215 code','o'],['DGX Spark','vLLM AWQ 4-bit','11-19','o']],x:['87% on GPQA Diamond (Epoch)','Vectara hallucination rate 7.4%','#92 of 149 on EQ-Bench Creative Writing']},
+ {n:'Gemma 4 26B-A4B',mk:'Google',t:'l',d:'Apr 2026',tb:0,hd:6.2,oa:18.4,nh:13.7,ab:3.9,pi:0.08,po:0.3,sp:121,fx:'355 (Makora)',tt:'22 s',pa:'26B / 4B active',lic:'Apache 2.0',fit:'16GB with QAT (14.4GB)',lh:128,lw:'RTX 3090',loc:[['RTX 3090','Q4_K_XL, llama.cpp','128','o'],['2x RTX 3090','vLLM AWQ','139 (155-207 with MTP)','o'],['DGX Spark','vLLM FP8','38-40','m']],x:['q8_0 KV cache cost it more quality than Qwen in one study']},
+ {n:'gpt-oss-120b',mk:'OpenAI',t:'l',d:'Aug 2025',tb:0,hd:3.8,oa:21.7,nh:13.1,ab:0,pi:0.15,po:0.6,sp:244,fx:'1,549 (Cerebras)',tt:'9 s',pa:'117B / 5.1B active',lic:'Apache 2.0',fit:'About 64GB (MXFP4)',lh:196,lw:'RTX PRO 6000',loc:[['RTX 3090 + 64GB DDR4','--n-cpu-moe 21','9.6','o'],['Strix Halo 128GB','ROCm','41-52','m'],['DGX Spark','llama.cpp','46-61','m'],['M4 Max 128GB','oMLX','75 (46 at 16k)','o'],['M5 Max 128GB','MLX','88','o'],['RTX PRO 6000 96GB','llama.cpp','196-221','m']],x:['Over a year old and no longer scored by AA\'s current index. Scored 0 on AA\'s Terminal-Bench 4.1 and AutomationBench runs at High','Vectara hallucination rate 14.2%']},
+ {n:'gpt-oss-20b',mk:'OpenAI',t:'l',d:'Aug 2025',tb:0,hd:4.8,pi:0.05,po:0.22,sp:182,fx:'640 (Groq)',tt:'20 s',pa:'21B MoE',lic:'Apache 2.0',fit:'16GB',lh:222,lw:'RTX 4090',loc:[['RTX 3060 12GB','MXFP4, partial offload','31','m'],['RTX 5060 Ti 16GB','MXFP4','112','m'],['RTX 3090','MXFP4','162','m'],['RTX 4090','MXFP4','222','m'],['RTX 5090','MXFP4','283','m'],['M4 Max','MXFP4','92','m'],['Strix Halo','HIP / Vulkan','47 / ~77','o']],x:['Most speeds come from llama.cpp\'s official gpt-oss guide; Strix Halo from separate tests']}
 ];
 
 const TIER={p:['Premium (closed)','Paid API models. Highest scores, no weights to download.'],o:['Open weights','Downloadable, but most need a server or a 512GB Mac to run.'],l:['Runs locally','Fits on one consumer machine (up to a 128GB Mac or Strix Halo). Speeds are owner-measured.']};
 
 const SPEED=[
- ['gpt-oss-120b on Cerebras',1700,'c'],
- ['gpt-oss-120b on Groq',473,'c'],
+ ['gpt-oss-120b on Cerebras',1549,'c'],
+ ['gpt-oss-120b on Groq',369,'c'],
  ['Gemini Helium',262,'c'],
  ['Claude Haiku 5.5',259,'c'],
  ['Qwen4-35B-A3B, RTX 5090 + MTP',220,'l'],
@@ -439,19 +448,21 @@ const SPEED=[
  ['Claude Opus 5.5',116,'c'],
  ['Qwen3.8-27B, RTX 4090 + MTP',109,'l'],
  ['Claude Fable 5.2',108,'c'],
+ ['Mistral 5 Nano, M5 Ultra 96GB',100,'l'],
  ['gpt-oss-120b, M5 Max 128GB',88,'l'],
  ['GPT-6.3 Astra',56,'c'],
  ['gpt-oss-120b, Strix Halo',47,'l']
 ];
-const HWB=[['RTX 5090',300],['RTX 4090',189],['RTX 5080',185],['RTX 5070 Ti',182],['M5 Ultra (80-core)',179],['RTX 3090',162],['RTX 4080 Super',148],['M5 Max (40-core)',120],['M2 Ultra',94],['M3 Ultra',92],['M4 Max (40-core)',83],['RTX 3060 12GB',77],['M5 Pro',67],['DGX Spark',57],['M4 Pro',51],['M5 (base)',32]];
+const HWB=[['RTX 5090',300],['RTX PRO 6000',281],['RTX 4090',189],['RTX 5080',185],['RTX 5070 Ti',182],['M5 Ultra (80-core)',179],['RTX 3090',162],['RTX 4080 Super',148],['M5 Max (40-core)',120],['M2 Ultra',94],['RTX 5060 Ti',93],['M3 Ultra',92],['M4 Max (40-core)',83],['RTX 3060 12GB',77],['M5 Pro',67],['DGX Spark',57],['M4 Pro',51],['M5 (base)',32]];
 
 const SRC=[
- ['Artificial Analysis','Runs every test itself on one harness, and since October about 60% of its index uses private test sets. It also measures price and speed live. Weakness: the composite weighting is its own choice, and effort level swings scores by 10+ points.'],
+ ['Artificial Analysis','Runs every test itself on one harness, and about 60% of its v5.1 index uses private test sets. It also measures price and speed live. Weakness: the composite weighting is its own choice, and effort level swings scores by 10+ points.'],
  ['Epoch AI','Runs GPQA, SimpleQA Verified and FrontierMath with public logs, and publishes audits of benchmarks themselves. Some of its "external" rows copy vendor system cards.'],
  ['LiveBench (Dec 16 release)','Questions refresh regularly and answers are graded against ground truth, which resists training-data contamination.'],
  ['Arena (formerly LMArena)','Millions of blind human votes. It measures preference, not correctness, and has been gamed by labs testing private variants, so it is shown only as a side note.'],
- ['Veracode Fall 2026','An independent secure-code study across four languages. It predates Gemini 4, Fable 5.2 and GPT-6.3, so most security cells are empty.'],
- ['Vectara HHEM','Reproducible hallucination rate when summarising given documents. A narrow measure, and many new models are missing.']
+ ['AA Cyber Index v1','The Security column since this December. Artificial Analysis runs three defensive security tests itself and publishes the scores on its own leaderboard, so it replaced Veracode here. It covers 27 models so far and none of the newest Google, Anthropic or OpenAI frontier models, and refusals count as zero, which pulls down cautious closed models.'],
+ ['Veracode Fall 2026','An independent secure-code study across four languages, published Oct 29. It predates Gemini 4, Fable 5.2 and GPT-6.3. No longer a score column; its results stay in row notes.'],
+ ['Vectara HHEM','Reproducible hallucination rate when summarising given documents (last updated Nov 30). A narrow measure, and many new models are missing.']
 ];
 const DROP=[
  ['SWE-bench Verified','Saturated and contamination-prone; no independent runs of late-2026 models.'],
@@ -462,9 +473,11 @@ const DROP=[
  ['Vendor launch charts','Self-selected comparisons and effort settings. Never used here.']
 ];
 const CAV=[
- ['Effort level changes everything','Claude Fable 5.2 scores 62 at Max but 51 at Low. Every number here is at the model\'s top effort, which can mean minutes of thinking before the first word (the "time to answer" in each row\'s details).'],
+ ['Effort level changes everything','Claude Fable 5.2 scores 62 at Max but 51 at Low. Every number here is at the model\'s top effort (except LiveBench for Fable 5.2, where its xhigh run beat max), which can mean minutes of thinking before the first word (the "time to answer" in each row\'s details).'],
  ['Tokens per second is not time to finish','A fast model that thinks for 200k tokens can finish later than a slower, terser one. Qwen4-35B-A3B is the extreme case.'],
  ['Local speeds drop with context','Most local numbers are at 1-8k tokens of context. At 32k+ they often halve.'],
+ ['Low security scores can mean refusals','The AA Cyber Index scores a refused task as zero. Claude Opus 5.5 refused 36% and GPT-6.2 Sol 38%, which explains much of their low scores.'],
+ ['AA index versions don\'t mix','Model cards often quote AA\'s older v5.0.2 index. AA says v5.0.2 and v5.1 scores are not directly comparable, so this page uses v5.1 only.'],
  ['Cheapest cloud prices are often quantized','OpenRouter\'s lowest prices are frequently fp4 endpoints. Prices here are first-party.']
 ];
 
@@ -494,17 +507,18 @@ const COLS=[
 let tier='p',sortK='ov',sortD=-1,open=new Set();
 try{tier=localStorage.getItem('tier')||tier}catch(e){}
 const f1=v=>v==null?'':(Math.round(v*10)/10).toString();
+const usd=v=>Number.isInteger(v)?String(v):Math.abs(v*100-Math.round(v*100))<1e-9?v.toFixed(2):String(v);
 function cell(k,m){
   const v=m[k];
   if(k==='n')return `<td><b>${m.n}</b><small>${m.mk} · ${m.d}</small></td>`;
   if(['ov','co','kn','ag','ho','se'].includes(k))return v==null?'<td class="sc na"><span><em>-</em><i style="visibility:hidden"></i></span></td>':`<td class="sc"><span><em>${Math.round(v)}</em><i><b style="width:${Math.min(v,100)}%"></b></i></span></td>`;
-  if(k==='pr')return v==null?'<td class="na">-</td>':`<td>$${v<1?v.toFixed(2):v}</td>`;
+  if(k==='pr')return v==null?'<td class="na">-</td>':`<td>$${usd(v)}</td>`;
   if(k==='sp')return v==null?'<td class="na">-</td>':`<td>${v}</td>`;
   if(k==='lh')return v==null?'<td class="na">-</td>':`<td>${v}<br><small class="note">${m.lw}</small></td>`;
 }
 function detail(m){
-  const raw=[['AA Intelligence Index',m.ii],['Terminal-Bench 4.1',m.tb],['LiveBench coding',m.lc],['HLE-Diamond',m.hd],['Omniscience accuracy',m.oa],['AutomationBench-AA',m.ab],['LiveBench long-agentic',m.la],['Non-hallucination rate',m.nh],['Veracode secure code',m.ve]].filter(r=>r[1]!=null);
-  const cloud=[m.sp!=null?`First-party API: ${m.sp} tokens/s`:'No first-party cloud speed measured',m.fx?`Fastest provider: ${m.fx} tokens/s`:'',m.tt?`Time to first answer token: ${m.tt}`:'',m.pi!=null?`Price: $${m.pi} in / $${m.po} out per million tokens`:''].filter(Boolean);
+  const raw=[['AA Intelligence Index',m.ii],['Terminal-Bench 4.1',m.tb],['LiveBench coding',m.lc],['HLE-Diamond',m.hd],['Omniscience accuracy',m.oa],['AutomationBench-AA',m.ab],['LiveBench long-agentic',m.la],['Non-hallucination rate',m.nh],['AA Cyber Index',m.ve]].filter(r=>r[1]!=null);
+  const cloud=[m.sp!=null?`First-party API: ${m.sp} tokens/s`:'No first-party cloud speed measured',m.fx?`Fastest provider: ${m.fx} tokens/s`:'',m.tt?`Time to first answer token: ${m.tt}`:'',m.pi!=null?`Price: $${usd(m.pi)} in / $${usd(m.po)} out per million tokens`:''].filter(Boolean);
   const meta=[m.pa?`Size: ${m.pa}`:'',m.lic?`Licence: ${m.lic}`:(m.t==='p'?'Licence: proprietary':''),m.fit?`Memory needed: ${m.fit}`:''].filter(Boolean);
   return `<div class="dg">
    <div><h4>Raw independent scores</h4><ul>${raw.map(([a,b])=>`<li>${a}: ${b}</li>`).join('')||'<li>None published yet</li>'}</ul></div>
@@ -533,7 +547,7 @@ drawTable();
 const CAP=500;
 $('speed').innerHTML=SPEED.map(([n,v,k])=>{const off=v>CAP;return `<div class="bar ${k==='l'?'lo':'cl'}${off?' off':''}"><span>${n}</span><div class="tr"><div class="f" style="width:${Math.min(v,CAP)/CAP*100}%"></div><span class="v" style="${off?'right:0;color:var(--bg);padding-right:8px':`left:${Math.min(v,CAP)/CAP*100}%`}">${v.toLocaleString()}${off?' →':''}</span></div></div>`}).join('');
 const HM=320;
-$('hwbars').innerHTML=HWB.map(([n,v])=>`<div class="bar ${/^M\d|Spark/.test(n)?'cl':'lo'}"><span>${n}</span><div class="tr"><div class="f" style="width:${v/HM*100}%"></div><span class="v" style="left:${v/HM*100}%">${v} t/s</span></div></div>`).join('');
+$('hwbars').innerHTML=HWB.map(([n,v])=>{const w=v/HM*100,inn=w>80;return `<div class="bar ${/^M\d|Spark/.test(n)?'cl':'lo'}"><span>${n}</span><div class="tr"><div class="f" style="width:${w}%"></div><span class="v" style="${inn?`right:${100-w}%;color:var(--bg);padding-right:8px`:`left:${w}%`}">${v} t/s</span></div></div>`}).join('');
 $('srcs').innerHTML=SRC.map(([h,t])=>`<div class="row"><div>${h}</div><p>${t}</p></div>`).join('');
 $('drop').innerHTML=DROP.map(([h,t])=>`<div class="row"><div>${h}</div><p>${t}</p></div>`).join('');
 $('cav').innerHTML=CAV.map(([h,t])=>`<div class="row"><div>${h}</div><p>${t}</p></div>`).join('');
