@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Local model guide</title>
-<meta name="claude:search" content="A two-page guide to running AI language models locally. The first page distils six months of local-LLM community findings, checked against GitHub, Hugging Face and hands-on tests, into best picks by hardware and use case, tips with community agreement levels, release reception and hype checks. The second ranks premium, open-weight and local models on independent benchmark scores for coding, knowledge, agentic work, honesty and security, and compares local tokens per second against cloud APIs.">
+<meta name="description" content="A two-page guide to running AI language models locally. The first page distils six months of local-LLM community findings, checked against GitHub, Hugging Face and hands-on tests, into best picks by hardware and use case, tips with community agreement levels, release reception and hype checks. The second ranks premium, open-weight and local models on independent benchmark scores for coding, knowledge, agentic work, honesty and security, and compares local tokens per second against cloud APIs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -16,6 +16,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
+#digest,#models{scroll-margin-top:200px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
 h1{font-size:clamp(32px,4.6vw,52px);letter-spacing:-.02em}
@@ -191,7 +192,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 
 <section class="band alt"><div class="wrap">
   <h2>How this was gathered</h2>
-  <p class="lede">Reddit can't be read by the tools that built this page, so nothing here rests on Reddit alone. Every claim was checked against GitHub (llama.cpp, Unsloth, oMLX and benchmark repos), Hugging Face model cards and discussions, Hacker News, Level1Techs and NVIDIA forums, EQ-Bench, Epoch, Artificial Analysis and hands-on testers. Badges count independent sources. Speeds are one person's result on one build unless marked otherwise, so read them as examples rather than lab measurements. Used-GPU prices rose sharply with a GDDR7 shortage: InsiderLLM's eBay sold medians were about $1,650 for a 3090 (November), $2,860 for a 4090 (October) and $6,000 for a 5090 (November). Asking prices on other trackers run higher.</p>
+  <p class="lede">Nothing here rests on Reddit alone. Every claim was checked against GitHub (llama.cpp, Unsloth, oMLX and benchmark repos), Hugging Face model cards and discussions, Hacker News, Level1Techs and NVIDIA forums, EQ-Bench, Epoch, Artificial Analysis and hands-on testers. Badges count independent sources. Speeds are one person's result on one build unless marked otherwise, so read them as examples rather than lab measurements. Used-GPU prices rose sharply with a GDDR7 shortage: InsiderLLM's eBay sold medians were about $1,650 for a 3090 (November), $2,860 for a 4090 (October) and $6,000 for a 5090 (November). Asking prices on other trackers run higher.</p>
   <p class="note">Key sources: <a href="https://huggingface.co/Qwen/Qwen3.8-27B">Qwen3.8-27B model card</a> · <a href="https://github.com/sudoingX/qwen38-mtp">Qwen3.8 MTP measurements</a> · <a href="https://github.com/noonghunna/club-3090/blob/master/BENCHMARKS.md">club-3090 benchmarks</a> · <a href="https://github.com/ggml-org/llama.cpp/pull/27342">llama.cpp DFlash2 PR</a> · <a href="https://eqbench.com/creative_writing.html">EQ-Bench Creative Writing</a> · <a href="https://akitaonrails.com/en/2026/12/04/llm-open-source-benchmark-qwen-4-35b-the-new-champion/">akitaonrails Qwen4 benchmark</a> · <a href="https://computingforgeeks.com/run-qwen3-8-27b-locally/">computingforgeeks Qwen3.8-27B</a> · <a href="https://insiderllm.com/guides/qwen-4-35b-a3b-rtx-3090-3060/">InsiderLLM Qwen4 on 3090/3060</a> · <a href="https://forum.level1techs.com/t/mac-studio-m5-ultra-512-gb-local-ai-benchmark-native-mtp-35-to-79-64k-caching-4-client-serving-powermetrics-telemetry/261515">Level1Techs M5 Ultra thread</a> · <a href="https://forum.level1techs.com/t/halogen-vs-a-tuned-llama-cpp-on-ryzen-ai-max-395-128gb-measured-engine-swap-1-6-2-4x-decode-3-3x-prefill-same-accuracy/261323">Level1Techs Halogen vs llama.cpp</a> · <a href="https://news.ycombinator.com/item?id=50755448">Hacker News on Qwen4</a> · <a href="https://openclawdc.com/blog/open-weights-arent-local-anymore/">"Open weights aren't local anymore"</a></p>
 </div></section>
 </main>
@@ -218,7 +219,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 
 <section class="band"><div class="wrap">
   <h2>Rankings from independent tests</h2>
-  <p class="lede">Each score is out of 100 and averages two independent benchmarks, so no single vendor-friendly test decides it. A dash means no trustworthy measurement exists yet. Tap a row for the raw numbers, local speeds and caveats.</p>
+  <p class="lede">Each score is out of 100. Coding, Knowledge and Agentic each average two independent benchmarks where both exist; Overall, Honesty and Security each come from one independent evaluator. A dash means no trustworthy measurement exists yet. Tap a row for the raw numbers, local speeds and caveats.</p>
   <div class="tiers" id="tiers" role="group" aria-label="Model tier"></div>
   <p class="note" id="tiernote"></p>
   <div class="scroll"><table id="mt"><thead><tr id="mh"></tr></thead><tbody id="mb"></tbody></table></div>
@@ -249,7 +250,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 </div></section>
 </main>
 
-<footer class="band"><div class="wrap">Data gathered 19 December 2026 from Artificial Analysis, Epoch AI, LiveBench, Arena, Veracode, Vectara, EQ-Bench, llama.cpp benchmark threads, Hugging Face, GitHub, Hacker News and hands-on testers. Reddit was not used. Snapshot, not live: models change monthly.</div></footer>
+<footer class="band"><div class="wrap">Data gathered 19 December 2026 from Artificial Analysis, Epoch AI, LiveBench, Arena, Veracode, Vectara, EQ-Bench, llama.cpp benchmark threads, Hugging Face, GitHub, Hacker News and hands-on testers. Snapshot, not live: models change monthly.</div></footer>
 
 <script>
 {
@@ -562,7 +563,6 @@ function route(){
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 route();
 
-addEventListener('claude:export',e=>e.detail.setRows('#mt',M.map(m=>({Model:m.n,Maker:m.mk,Tier:TIER[m.t][0],Overall:f1(m.ov),Coding:f1(m.co),Knowledge:f1(m.kn),Agentic:f1(m.ag),Honesty:f1(m.ho),Security:f1(m.se),'$ / M out':m.po??'','Cloud t/s':m.sp??'','Local t/s':m.lh?`${m.lh} (${m.lw})`:''}))));
 }
 </script>
 </body>
