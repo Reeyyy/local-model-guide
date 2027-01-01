@@ -2,14 +2,14 @@
 
 A single-file, two-page site about running language models locally.
 
-- **Local LLM digest** (`#digest`): six months (June-December 2026) of local-model community findings, distilled into picks by hardware and use case, practical tips, hype checks and release reception. Claims are checked against GitHub, Hugging Face, Hacker News, EQ-Bench and hands-on testers, and each carries a support level: Strong, Moderate, Single source or Vendor claim.
+- **Local LLM digest** (`#digest`): six months (July-December 2026) of local-model community findings, distilled into picks by hardware and use case, practical tips, hype checks and release reception. Claims are checked against GitHub, Hugging Face, Hacker News, EQ-Bench, the Hugging Face Local LLM Leaderboard and hands-on testers, and each carries a support level: Strong, Moderate, Single source or Vendor claim.
 - **Model rankings** (`#models`): premium, open-weight and local models scored only from independent evaluators. The page also compares local tokens per second against cloud APIs.
 
 ## Scores
 
 | Category | Built from |
 |---|---|
-| Overall | Artificial Analysis Intelligence Index v5.1 (highest effort) |
+| Overall | Artificial Analysis Intelligence Index v5.1.1 (highest effort) |
 | Coding | Average of Terminal-Bench 4.1 (AA run) and LiveBench coding |
 | Knowledge | Average of HLE-Diamond and AA-Omniscience accuracy |
 | Agentic | Average of AutomationBench-AA and LiveBench long-agentic |
@@ -20,7 +20,7 @@ These benchmarks were left out on purpose because they are stale, saturated or r
 
 ## Data
 
-The site is a snapshot gathered on 19 December 2026. All data lives in the arrays at the bottom of `index.html` (`HW`, `USES`, `TIPS`, `M`, `SPEED` and others). To refresh it, edit those arrays.
+The site is a snapshot gathered on 1 January 2027. All data lives in the arrays at the bottom of `index.html` (`HW`, `USES`, `TIPS`, `M`, `SPEED` and others). To refresh it, edit those arrays.
 
 ## Run
 
